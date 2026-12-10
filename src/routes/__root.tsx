@@ -1,7 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { discoverWalletProviders } from "../lib/wallet";
-import { WagmiProvider } from "wagmi";
-import { wagmiConfig } from "../lib/reown";
+
 import {
   Outlet,
   Link,
@@ -127,10 +126,8 @@ function RootComponent() {
   }, []);
 
   return (
-    <WagmiProvider config={wagmiConfig}>
-      <QueryClientProvider client={queryClient}>
-        <Outlet />
-      </QueryClientProvider>
-    </WagmiProvider>
+    <QueryClientProvider client={queryClient}>
+      <Outlet />
+    </QueryClientProvider>
   );
 }
