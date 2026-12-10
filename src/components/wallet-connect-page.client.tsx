@@ -13,6 +13,7 @@ import {
   ArrowLeft,
   CheckCircle2,
   AlertCircle,
+  LoaderCircle,
 } from "lucide-react";
 
 import { WalletraHeader } from "@/components/walletra-header";
@@ -281,21 +282,34 @@ function WalletConnectContent({
                   type="button"
                   onClick={handleConnect}
                   disabled={loading}
+                  aria-label={
+                    loading
+                      ? "Opening wallet connection"
+                      : `Connect ${selectedWallet}`
+                  }
                   className="mt-5 mx-auto flex w-full max-w-xs items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  <span className="flex h-5 w-5 items-center justify-center overflow-hidden">
-                    <WalletMark
-                      wallet={getSelectedWalletMark(selectedWallet)}
+                  {loading ? (
+                    <LoaderCircle
+                      size={20}
+                      className="animate-spin"
+                      aria-hidden="true"
                     />
-                  </span>
+                  ) : (
+                    <>
+                      <span className="flex h-5 w-5 items-center justify-center overflow-hidden">
+                        <WalletMark
+                          wallet={getSelectedWalletMark(selectedWallet)}
+                        />
+                      </span>
 
-                  <span>
-                    {loading
-                      ? "Opening wallet..."
-                      : anotherWalletIsConnected
-                        ? `Choose ${selectedWallet}`
-                        : `Connect ${selectedWallet}`}
-                  </span>
+                      <span>
+                        {anotherWalletIsConnected
+                          ? `Choose ${selectedWallet}`
+                          : `Connect ${selectedWallet}`}
+                      </span>
+                    </>
+                  )}
                 </button>
 
                 <p className="mt-2 text-xs text-muted-foreground">

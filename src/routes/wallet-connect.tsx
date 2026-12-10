@@ -1,3 +1,4 @@
+
 import {
   createFileRoute,
   ClientOnly,
@@ -7,6 +8,8 @@ import {
   lazy,
   Suspense,
 } from "react";
+
+import { LoaderCircle } from "lucide-react";
 
 import type { HotWalletName } from "@/lib/wallet";
 
@@ -39,24 +42,24 @@ function isHotWalletName(
   );
 }
 
+function WalletLoadingSpinner() {
+  return (
+    <main className="flex min-h-screen items-center justify-center">
+      <LoaderCircle
+        size={32}
+        className="animate-spin text-primary"
+        aria-label="Loading"
+      />
+    </main>
+  );
+}
+
 function WalletConnectRoute() {
   const { wallet } = Route.useSearch();
 
   return (
-    <ClientOnly
-      fallback={
-        <main className="flex min-h-screen items-center justify-center">
-          Loading wallet connection...
-        </main>
-      }
-    >
-      <Suspense
-        fallback={
-          <main className="flex min-h-screen items-center justify-center">
-            Loading wallet connection...
-          </main>
-        }
-      >
+    <ClientOnly fallback={<WalletLoadingSpinner />}>
+      <Suspense fallback={<WalletLoadingSpinner />}>
         <WalletConnectPage selectedWallet={wallet} />
       </Suspense>
     </ClientOnly>
