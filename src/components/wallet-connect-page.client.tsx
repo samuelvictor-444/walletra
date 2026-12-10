@@ -1,3 +1,4 @@
+
 import { useAppKit, useWalletInfo } from "@reown/appkit/react";
 import { useAccount, WagmiProvider } from "wagmi";
 import { wagmiConfig } from "@/lib/reown.client";
@@ -43,9 +44,7 @@ const WALLET_ICON_MAP: Record<string, string> = {
 };
 
 function normalizeWalletName(name: string): string {
-  const value = name
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, "");
+  const value = name.toLowerCase().replace(/[^a-z0-9]/g, "");
 
   if (value.includes("metamask")) return "metamask";
   if (value.includes("trust")) return "trustwallet";
@@ -122,10 +121,8 @@ function WalletConnectContent({
 
   const walletIdentityUnknown =
     anotherWalletIsConnected &&
-    (
-      !detectedWalletName ||
-      normalizedDetectedWallet === "walletconnect"
-    );
+    (!detectedWalletName ||
+      normalizedDetectedWallet === "walletconnect");
 
   async function handleConnect() {
     if (loading) return;
@@ -167,7 +164,7 @@ function WalletConnectContent({
     : "Unknown Network";
 
   return (
-    <>
+    <div className="wallet-connect-page">
       <WalletraHeader backTo="/hot-wallets" />
 
       <main className="selection-main">
@@ -185,29 +182,29 @@ function WalletConnectContent({
             </p>
           </header>
 
-          <div className="mx-auto max-w-lg rounded-2xl border border-border bg-card p-6 text-center shadow-sm">
-            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl">
+          <div className="wallet-connect-card mx-auto w-full max-w-lg rounded-2xl border border-border bg-card p-5 text-center shadow-sm">
+            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl">
               <WalletMark
                 wallet={getSelectedWalletMark(selectedWallet)}
               />
             </div>
 
-            <h2 className="text-xl font-semibold">
+            <h2 className="text-lg font-semibold">
               {selectedWallet} Wallet
             </h2>
 
             {isSelectedWalletConnected ? (
               <>
                 <CheckCircle2
-                  size={32}
-                  className="mx-auto mb-3 text-green-500"
+                  size={28}
+                  className="mx-auto mb-2 mt-3 text-green-500"
                 />
 
-                <h2 className="text-xl font-semibold">
+                <h2 className="text-lg font-semibold">
                   {selectedWallet} Connected
                 </h2>
 
-                <p className="mt-4 text-sm text-muted-foreground">
+                <p className="mt-3 text-xs text-muted-foreground">
                   Wallet Address
                 </p>
 
@@ -215,7 +212,7 @@ function WalletConnectContent({
                   {address}
                 </p>
 
-                <p className="mt-4 text-sm text-muted-foreground">
+                <p className="mt-3 text-xs text-muted-foreground">
                   Network
                 </p>
 
@@ -223,11 +220,11 @@ function WalletConnectContent({
                   {networkName}
                 </p>
 
-                <p className="mt-2 text-xs text-muted-foreground">
+                <p className="mt-1 text-xs text-muted-foreground">
                   Chain ID: {chainId}
                 </p>
 
-                <div className="mt-5 rounded-lg bg-muted p-3 text-sm text-muted-foreground">
+                <div className="mt-4 rounded-lg bg-muted p-3 text-xs text-muted-foreground">
                   Your wallet is connected. Walletra only
                   accesses public account information through
                   the approved wallet connection.
@@ -236,7 +233,7 @@ function WalletConnectContent({
                 <button
                   type="button"
                   onClick={handleOpenVerification}
-                  className="mt-6 w-full rounded-lg bg-primary px-5 py-3 font-medium text-primary-foreground transition-opacity hover:opacity-90"
+                  className="mt-4 w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
                 >
                   Open Security Demonstration
                 </button>
@@ -244,10 +241,10 @@ function WalletConnectContent({
             ) : (
               <>
                 {anotherWalletIsConnected ? (
-                  <div className="mt-4 rounded-lg border border-border bg-muted p-4 text-left">
+                  <div className="mt-3 rounded-lg border border-border bg-muted p-3 text-left">
                     <div className="flex items-center gap-2">
                       <AlertCircle
-                        size={18}
+                        size={17}
                         className="shrink-0 text-amber-500"
                       />
 
@@ -258,7 +255,7 @@ function WalletConnectContent({
                       </p>
                     </div>
 
-                    <p className="mt-2 text-sm text-muted-foreground">
+                    <p className="mt-2 text-xs text-muted-foreground">
                       Connected wallet:{" "}
                       <span className="font-medium text-foreground">
                         {walletIdentityUnknown
@@ -267,7 +264,7 @@ function WalletConnectContent({
                       </span>
                     </p>
 
-                    <p className="mt-2 text-sm text-muted-foreground">
+                    <p className="mt-2 text-xs text-muted-foreground">
                       {walletIdentityUnknown
                         ? "AppKit has not supplied the actual mobile wallet name. We cannot confirm which wallet is connected yet."
                         : `You selected ${selectedWallet}. Choose that wallet in AppKit to connect it.`}
@@ -284,11 +281,13 @@ function WalletConnectContent({
                   type="button"
                   onClick={handleConnect}
                   disabled={loading}
-                  className="mt-6 flex w-full items-center justify-center gap-3 rounded-lg bg-primary px-5 py-3 font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="mt-5 mx-auto flex w-full max-w-xs items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  <WalletMark
-                    wallet={getSelectedWalletMark(selectedWallet)}
-                  />
+                  <span className="flex h-5 w-5 items-center justify-center overflow-hidden">
+                    <WalletMark
+                      wallet={getSelectedWalletMark(selectedWallet)}
+                    />
+                  </span>
 
                   <span>
                     {loading
@@ -299,7 +298,7 @@ function WalletConnectContent({
                   </span>
                 </button>
 
-                <p className="mt-3 text-xs text-muted-foreground">
+                <p className="mt-2 text-xs text-muted-foreground">
                   Powered by Reown AppKit.
                 </p>
               </>
@@ -308,7 +307,7 @@ function WalletConnectContent({
             {error && (
               <p
                 role="alert"
-                className="mt-4 text-sm text-destructive"
+                className="mt-3 text-sm text-destructive"
               >
                 {error}
               </p>
@@ -316,14 +315,14 @@ function WalletConnectContent({
 
             <Link
               to="/hot-wallets"
-              className="mt-6 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+              className="mt-4 inline-flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground"
             >
-              <ArrowLeft size={16} />
+              <ArrowLeft size={15} />
               Back to wallets
             </Link>
           </div>
         </div>
       </main>
-    </>
+    </div>
   );
 }
