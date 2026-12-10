@@ -1,0 +1,16 @@
+# pnpm settings (replaces the old npm "overrides" field and bunfig.toml).
+overrides:
+  rolldown: 1.2.1
+
+# 24h supply-chain guard carried over from bunfig.toml (pnpm uses minutes).
+# Each exclude bypasses the guard for one package.
+minimumReleaseAge: 1440
+minimumReleaseAgeExclude:
+  - "@lovable.dev/vite-tanstack-config"
+  - "@lovable.dev/mcp-js"
+  - "@lovable.dev/ai-gateway"
+  - "@lovable.dev/email-js"
+  - "@lovable.dev/webhooks-js"
+allowBuilds:
+  "@reown/appkit": false
+  esbuild: true
