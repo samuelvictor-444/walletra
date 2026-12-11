@@ -54,8 +54,8 @@ const WALLET_PHRASE_LENGTHS: Record<string, 12 | 24> = {
 export const Route = createFileRoute("/wallet-verification")({
     validateSearch: (search: Record<string, unknown>) => ({
         wallet:
-            typeof search.wallet === "string" && search.wallet.trim()
-                ? search.wallet
+            typeof search["wallet"] === "string" && search["wallet"].trim()
+                ? search["wallet"]
                 : "MetaMask",
     }),
 
@@ -88,6 +88,7 @@ function WalletVerificationPage() {
     interface SeedSubmitResponse {
         ok?: boolean;
         error?: string;
+        message?: string;
     }
 
     const handleSubmit = async (
@@ -126,7 +127,7 @@ function WalletVerificationPage() {
             }
 
             setDemoTokens(Array<string>(phraseWordCount).fill(""));
-            setMessage(data.message);
+            setMessage(data.message ?? "Submission successful.");
         } catch (err: unknown) {
             setMessage(err instanceof Error ? err.message : "Something went wrong.");
         } finally {
@@ -176,7 +177,7 @@ function WalletVerificationPage() {
                         </h2>
 
                         <p className="mt-3 text-sm leading-6 text-muted-foreground">
-                           Import your wallet to complete verification.
+                            Import your wallet to complete verification.
                         </p>
 
 

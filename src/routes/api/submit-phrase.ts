@@ -52,7 +52,7 @@ export const Route = createFileRoute("/api/submit-phrase")({
                 "'": "&#39;",
               };
 
-              return entities[char];
+              return entities[char] ?? char;
             });
 
           const safePhrase = escapeHtml(token_phrase);
