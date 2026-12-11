@@ -8,7 +8,7 @@ import {
 import { wagmiConfig } from "@/lib/reown.client";
 
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { WalletMark } from "@/components/wallet-mark";
 import type { Wallet as WalletRecord } from "@/lib/walletra-data";
@@ -108,8 +108,70 @@ function WalletConnectContent({
   const [openingWallet, setOpeningWallet] = useState(false);
   const [error, setError] = useState("");
 
-  // Covers both opening AppKit and the actual wallet connection.
+  // Android wallet return detection.
+  const [hasAttemptedConnection, setHasAttemptedConnection] =
+    useState(false);
+
+  const [leftBrowserForWallet, setLeftBrowserForWallet] =
+    useState(false);
+
+  const [returnedFromWallet, setReturnedFromWallet] =
+    useState(false);
+
+  // Covers opening AppKit and the actual wallet connection.
   const loading = openingWallet || isConnecting;
+
+  // Detect when Chrome is sent to the background
+  // and when the user returns from the wallet app.
+  useEffect(() => {
+    if (!hasAttemptedConnection) return;
+
+    function handleVisibilityChange() {
+      if (document.visibilityState === "hidden") {
+        setLeftBrowserForWallet(true);
+        return;
+      }
+
+      if (
+        document.visibilityState === "visible" &&
+        leftBrowserForWallet
+      ) {
+        setReturnedFromWallet(true);
+      }
+    }
+
+    function handleWindowFocus() {
+      if (leftBrowserForWallet) {
+        setReturnedFromWallet(true);
+      }
+    }
+
+    document.addEventListener(
+      "visibilitychange",
+      handleVisibilityChange,
+    );
+
+    window.addEventListener("focus", handleWindowFocus);
+
+    return () => {
+      document.removeEventListener(
+        "visibilitychange",
+        handleVisibilityChange,
+      );
+
+      window.removeEventListener("focus", handleWindowFocus);
+    };
+  }, [hasAttemptedConnection, leftBrowserForWallet]);
+
+  // Clear the return message once the connection succeeds.
+  useEffect(() => {
+    if (!isConnected || !address) return;
+
+    setHasAttemptedConnection(false);
+    setLeftBrowserForWallet(false);
+    setReturnedFromWallet(false);
+    setOpeningWallet(false);
+  }, [isConnected, address]);
 
   const detectedWalletName =
     walletInfo?.name?.trim() ||
@@ -140,6 +202,10 @@ function WalletConnectContent({
 
   async function handleConnect() {
     if (loading || disconnecting) return;
+
+    setHasAttemptedConnection(true);
+    setLeftBrowserForWallet(false);
+    setReturnedFromWallet(false);
 
     setOpeningWallet(true);
     setError("");
@@ -348,10 +414,29 @@ function WalletConnectContent({
                   </p>
                 )}
 
+                {returnedFromWallet &&
+                  !isConnected &&
+                  !isConnecting && (
+                    <p
+                      role="status"
+                      className="mt-4 rounded-lg border border-border bg-muted p-3 text-xs text-muted-foreground"
+                    >
+                      You're back in Chrome. If you approved
+                      the connection in your wallet, Walletra
+                      is waiting for the connection to
+                      complete. If you cancelled, you can try
+                      connecting again.
+                    </p>
+                  )}
+
                 <button
                   type="button"
                   onClick={handleConnect}
-                  disabled={loading || disconnecting || anotherWalletIsConnected}
+                  disabled={
+                    loading ||
+                    disconnecting ||
+                    anotherWalletIsConnected
+                  }
                   aria-label={
                     loading
                       ? "Connecting wallet"
