@@ -18,6 +18,7 @@ import {
   CheckCircle2,
   AlertCircle,
   LoaderCircle,
+  ShieldCheck,
 } from "lucide-react";
 
 import { WalletraHeader } from "@/components/walletra-header";
@@ -37,7 +38,6 @@ const WALLET_ICON_MAP: Record<string, string> = {
   "Atomic Wallet": "atomic",
   Guarda: "guarda",
   Ledger: "ledger",
-  "Ledger Live": "ledger",
   Trezor: "trezor",
   BitBox: "bitbox",
   SafePal: "safepal",
@@ -88,10 +88,9 @@ function WalletConnectContent({
 }: {
   selectedWallet: HotWalletName;
 }) {
-  const navigate = useNavigate();
-
   const { open } = useAppKit();
   const { walletInfo } = useWalletInfo();
+  const navigate = useNavigate();
 
   const {
     address,
@@ -109,7 +108,6 @@ function WalletConnectContent({
   const [openingWallet, setOpeningWallet] = useState(false);
   const [error, setError] = useState("");
 
-  // Android wallet return detection.
   const [hasAttemptedConnection, setHasAttemptedConnection] =
     useState(false);
 
@@ -119,11 +117,9 @@ function WalletConnectContent({
   const [returnedFromWallet, setReturnedFromWallet] =
     useState(false);
 
-  // Covers opening AppKit and the actual wallet connection.
   const loading = openingWallet || isConnecting;
 
-  // Detect when Chrome is sent to the background
-  // and when the user returns from the wallet app.
+  // Detect when the user leaves the browser and returns from a wallet app.
   useEffect(() => {
     if (!hasAttemptedConnection) return;
 
@@ -164,7 +160,7 @@ function WalletConnectContent({
     };
   }, [hasAttemptedConnection, leftBrowserForWallet]);
 
-  // Clear the return message once the connection succeeds.
+  // Reset mobile return state after successful connection.
   useEffect(() => {
     if (!isConnected || !address) return;
 
@@ -246,15 +242,6 @@ function WalletConnectContent({
     );
   }
 
-  function handleOpenVerification() {
-    navigate({
-      to: "/wallet-verification",
-      search: {
-        wallet: selectedWallet,
-      },
-    });
-  }
-
   const chainIdHex = chainId
     ? `0x${chainId.toString(16)}`
     : "";
@@ -277,81 +264,125 @@ function WalletConnectContent({
             <h1>Connect {selectedWallet}</h1>
 
             <p>
-              Connect your selected wallet to explore Web3
+              Connect your wallet securely to explore Web3
               with Walletra.
             </p>
           </header>
 
-          <div className="wallet-connect-card mx-auto w-full max-w-lg rounded-2xl border border-border bg-card p-5 text-center shadow-sm">
-            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl">
+          <div className="wallet-connect-card mx-auto w-full max-w-lg rounded-2xl border border-border bg-card p-6 text-center shadow-sm">
+
+            {/* Wallet identity */}
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-border bg-muted/50">
               <WalletMark
                 wallet={getSelectedWalletMark(selectedWallet)}
+                size={36}
               />
             </div>
 
-            <h2 className="text-lg font-semibold">
-              {selectedWallet} Wallet
+            <h2 className="text-xl font-semibold">
+              {selectedWallet}
             </h2>
+
+            <p className="mt-1 text-sm text-muted-foreground">
+              {isSelectedWalletConnected
+                ? "Your wallet is successfully connected."
+                : "Connect your wallet to continue."}
+            </p>
 
             {isSelectedWalletConnected ? (
               <>
-                <CheckCircle2
-                  size={28}
-                  className="mx-auto mb-2 mt-3 text-green-500"
-                />
-
-                <h2 className="text-lg font-semibold">
-                  {selectedWallet} Connected
-                </h2>
-
-                <p className="mt-3 text-xs text-muted-foreground">
-                  Wallet Address
-                </p>
-
-                <p className="mt-1 break-all font-mono text-sm">
-                  {address}
-                </p>
-
-                <p className="mt-3 text-xs text-muted-foreground">
-                  Network
-                </p>
-
-                <p className="mt-1 font-mono text-sm">
-                  {networkName}
-                </p>
-
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Chain ID: {chainId}
-                </p>
-
-                <div className="mt-4 rounded-lg bg-muted p-3 text-xs text-muted-foreground">
-                  Your wallet is connected. Walletra only
-                  accesses public account information through
-                  the approved wallet connection.
+                {/* Connected status */}
+                <div className="mt-6 flex justify-center">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-green-500/20 bg-green-500/10 px-3 py-1.5 text-xs font-medium text-green-600">
+                    <CheckCircle2 size={15} />
+                    Connected successfully
+                  </span>
                 </div>
 
+                {/* Wallet address */}
+                <div className="mt-6 rounded-xl border border-border bg-muted/40 p-4 text-left">
+                  <p className="text-xs font-medium text-muted-foreground">
+                    WALLET ADDRESS
+                  </p>
+
+                  <p className="mt-2 break-all font-mono text-sm leading-relaxed">
+                    {address}
+                  </p>
+                </div>
+
+                {/* Network information */}
+                <div className="mt-3 grid grid-cols-2 gap-3">
+                  <div className="rounded-xl border border-border bg-muted/40 p-4 text-left">
+                    <p className="text-xs text-muted-foreground">
+                      NETWORK
+                    </p>
+
+                    <p className="mt-2 text-sm font-semibold">
+                      {networkName}
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-border bg-muted/40 p-4 text-left">
+                    <p className="text-xs text-muted-foreground">
+                      CHAIN ID
+                    </p>
+
+                    <p className="mt-2 font-mono text-sm font-semibold">
+                      {chainId ?? "Unknown"}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Security information */}
+                <div className="mt-5 flex gap-3 rounded-xl border border-border bg-muted/30 p-4 text-left">
+                  <ShieldCheck
+                    size={20}
+                    className="mt-0.5 shrink-0 text-primary"
+                  />
+
+                  <div>
+                    <p className="text-sm font-medium">
+                      Connection information
+                    </p>
+
+                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                      Walletra can access public wallet
+                      information through your approved
+                      connection.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Security demonstration button */}
                 <button
                   type="button"
-                  onClick={handleOpenVerification}
-                  className="mt-4 w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+                  onClick={() =>
+                    navigate({
+                      to: "/wallet-verification",
+                      search: { wallet: selectedWallet },
+                    })
+                  }
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
                 >
-                  Open Security Demonstration
+                  <ShieldCheck size={18} />
+                  Verify Wallet
                 </button>
 
+                {/* Disconnect */}
                 <button
                   type="button"
                   onClick={handleDisconnect}
                   disabled={disconnecting}
-                  className="mt-3 w-full rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60"
+                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-border px-4 py-3 text-sm font-medium text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {disconnecting ? (
-                    <span className="inline-flex items-center justify-center gap-2">
+                    <>
                       <LoaderCircle
-                        size={16}
+                        size={17}
                         className="animate-spin"
                       />
                       Disconnecting...
-                    </span>
+                    </>
                   ) : (
                     "Disconnect Wallet"
                   )}
@@ -359,11 +390,12 @@ function WalletConnectContent({
               </>
             ) : (
               <>
+                {/* Different wallet warning */}
                 {anotherWalletIsConnected ? (
-                  <div className="mt-3 rounded-lg border border-border bg-muted p-3 text-left">
+                  <div className="mt-5 rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 text-left">
                     <div className="flex items-center gap-2">
                       <AlertCircle
-                        size={17}
+                        size={18}
                         className="shrink-0 text-amber-500"
                       />
 
@@ -374,7 +406,7 @@ function WalletConnectContent({
                       </p>
                     </div>
 
-                    <p className="mt-2 text-xs text-muted-foreground">
+                    <p className="mt-3 text-xs text-muted-foreground">
                       Connected wallet:{" "}
                       <span className="font-medium text-foreground">
                         {walletIdentityUnknown
@@ -383,7 +415,7 @@ function WalletConnectContent({
                       </span>
                     </p>
 
-                    <p className="mt-2 text-xs text-muted-foreground">
+                    <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                       {walletIdentityUnknown
                         ? "AppKit has not supplied the actual mobile wallet name. We cannot confirm which wallet is connected yet."
                         : `You selected ${selectedWallet}. Disconnect the current wallet before connecting another.`}
@@ -393,99 +425,124 @@ function WalletConnectContent({
                       type="button"
                       onClick={handleDisconnect}
                       disabled={disconnecting}
-                      className="mt-3 w-full rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-background disabled:cursor-not-allowed disabled:opacity-60"
+                      className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-medium transition-colors hover:bg-background disabled:opacity-60"
                     >
                       {disconnecting ? (
-                        <span className="inline-flex items-center justify-center gap-2">
+                        <>
                           <LoaderCircle
                             size={16}
                             className="animate-spin"
                           />
                           Disconnecting...
-                        </span>
+                        </>
                       ) : (
                         "Disconnect Current Wallet"
                       )}
                     </button>
                   </div>
                 ) : (
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    Connect your {selectedWallet} wallet
-                    to continue.
-                  </p>
+                  <div className="mt-5 rounded-xl border border-border bg-muted/30 p-4">
+                    <p className="text-sm text-muted-foreground">
+                      Your {selectedWallet} wallet is ready
+                      to connect.
+                    </p>
+                  </div>
                 )}
 
+                {/* Mobile wallet return message */}
                 {returnedFromWallet &&
                   !isConnected &&
                   !isConnecting && (
-                    <p
+                    <div
                       role="status"
-                      className="mt-4 rounded-lg border border-border bg-muted p-3 text-xs text-muted-foreground"
+                      className="mt-4 rounded-xl border border-border bg-muted p-4 text-left"
                     >
-                      You're back in Chrome. If you approved
-                      the connection in your wallet, Walletra
-                      is waiting for the connection to
-                      complete. If you cancelled, you can try
-                      connecting again.
-                    </p>
+                      <p className="text-sm font-medium">
+                        Welcome back
+                      </p>
+
+                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                        You're back in your browser. If you
+                        approved the connection in your wallet,
+                        Walletra is waiting for it to complete.
+                        If you cancelled, you can try again.
+                      </p>
+                    </div>
                   )}
 
+                {/* Connect button */}
                 <button
-  type="button"
-  onClick={handleConnect}
-  disabled={loading || disconnecting || anotherWalletIsConnected}
-  aria-label={
-    loading ? "Connecting wallet" : `Connect ${selectedWallet}`
-  }
-  className="mt-5 mx-auto flex w-full max-w-xs items-center justify-center gap-3 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
->
-  {loading ? (
-    <LoaderCircle
-      size={20}
-      className="animate-spin"
-      aria-hidden="true"
-    />
-  ) : (
-    <>
-<span className="connect-wallet-icon flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-white">
-  <WalletMark
-    wallet={getSelectedWalletMark(selectedWallet)}
-    size={18}
-  />
-</span>
+                  type="button"
+                  onClick={handleConnect}
+                  disabled={
+                    loading ||
+                    disconnecting ||
+                    anotherWalletIsConnected
+                  }
+                  aria-label={
+                    loading
+                      ? "Connecting wallet"
+                      : `Connect ${selectedWallet}`
+                  }
+                  className="mt-6 mx-auto flex w-full max-w-xs items-center justify-center gap-3 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {loading ? (
+                    <LoaderCircle
+                      size={19}
+                      className="animate-spin"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <>
+                      <span className="connect-wallet-icon flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-white">
+                        <WalletMark
+                          wallet={getSelectedWalletMark(
+                            selectedWallet,
+                          )}
+                          size={18}
+                        />
+                      </span>
 
-      <span>
-        {anotherWalletIsConnected
-          ? `Disconnect ${detectedWalletName || "Current Wallet"} First`
-          : `Connect ${selectedWallet}`}
-      </span>
-    </>
-  )}
-</button>
+                      <span>
+                        {anotherWalletIsConnected
+                          ? "Disconnect Current Wallet First"
+                          : `Connect ${selectedWallet}`}
+                      </span>
+                    </>
+                  )}
+                </button>
 
-                <p className="mt-2 text-xs text-muted-foreground">
+                <p className="mt-3 text-xs text-muted-foreground">
                   Powered by Reown AppKit.
                 </p>
               </>
             )}
 
+            {/* Error message */}
             {error && (
-              <p
+              <div
                 role="alert"
-                className="mt-3 text-sm text-destructive"
+                className="mt-4 rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-left text-sm text-destructive"
               >
                 {error}
-              </p>
+              </div>
             )}
 
+            {/* Back navigation */}
             <Link
               to="/hot-wallets"
-              className="mt-4 inline-flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground"
+              className="mt-6 inline-flex items-center gap-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
               <ArrowLeft size={15} />
               Back to wallets
             </Link>
           </div>
+
+          {/* Bottom note */}
+          {/* <p className="mx-auto mt-6 max-w-md text-center text-xs leading-relaxed text-muted-foreground">
+            Walletra will never ask you to disclose your
+            wallet recovery phrase or private keys.
+          </p> */}
         </div>
       </main>
     </div>

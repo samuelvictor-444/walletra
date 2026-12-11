@@ -13,4 +13,7 @@ minimumReleaseAgeExclude:
   - "@lovable.dev/webhooks-js"
 allowBuilds:
   "@reown/appkit": false
+  bigint-buffer: set this to true or false
+  bufferutil: set this to true or false
   esbuild: true
+  utf-8-validate: set this to true or false
