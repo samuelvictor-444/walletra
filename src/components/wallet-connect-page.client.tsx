@@ -1,7 +1,7 @@
 
 import { useAppKit, useWalletInfo } from "@reown/appkit/react";
 import {
-  useAccount,
+  useConnection,
   useDisconnect,
   WagmiProvider,
 } from "wagmi";
@@ -96,16 +96,20 @@ function WalletConnectContent({
     address,
     chainId,
     isConnected,
+    isConnecting,
     connector,
-  } = useAccount();
+  } = useConnection();
 
   const {
     disconnect,
     isPending: disconnecting,
   } = useDisconnect();
 
-  const [loading, setLoading] = useState(false);
+  const [openingWallet, setOpeningWallet] = useState(false);
   const [error, setError] = useState("");
+
+  // Covers both opening AppKit and the actual wallet connection.
+  const loading = openingWallet || isConnecting;
 
   const detectedWalletName =
     walletInfo?.name?.trim() ||
@@ -137,7 +141,7 @@ function WalletConnectContent({
   async function handleConnect() {
     if (loading || disconnecting) return;
 
-    setLoading(true);
+    setOpeningWallet(true);
     setError("");
 
     try {
@@ -152,7 +156,7 @@ function WalletConnectContent({
           : "Unable to open wallet connection.",
       );
     } finally {
-      setLoading(false);
+      setOpeningWallet(false);
     }
   }
 
@@ -350,7 +354,7 @@ function WalletConnectContent({
                   disabled={loading || disconnecting || anotherWalletIsConnected}
                   aria-label={
                     loading
-                      ? "Opening wallet connection"
+                      ? "Connecting wallet"
                       : `Connect ${selectedWallet}`
                   }
                   className="mt-5 mx-auto flex w-full max-w-xs items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
