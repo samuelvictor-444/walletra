@@ -93,14 +93,14 @@ importers:
         specifier: ^1.2.8
         version: 1.4.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@reown/appkit':
-        specifier: ^2.0.0
-        version: 2.0.0(@solana/kit@5.5.1(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(zod@3.25.76)
+        specifier: 2.0.1-viem-network-types.0
+        version: 2.0.1-viem-network-types.0(@solana/kit@5.5.1(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(zod@3.25.76)
       '@reown/appkit-adapter-solana':
-        specifier: 2.0.0
-        version: 2.0.0(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(zod@3.25.76)
+        specifier: 2.0.1-viem-network-types.0
+        version: 2.0.1-viem-network-types.0(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(zod@3.25.76)
       '@reown/appkit-adapter-wagmi':
-        specifier: ^2.0.0
-        version: 2.0.0(fcb3daffe9ff13b55e8dfb1efbc8649d)
+        specifier: 2.0.1-viem-network-types.0
+        version: 2.0.1-viem-network-types.0(fcb3daffe9ff13b55e8dfb1efbc8649d)
       '@tailwindcss/vite':
         specifier: ^4.2.1
         version: 4.3.5(vite@8.1.5(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
@@ -1562,45 +1562,45 @@ packages:
       react-dom:
         optional: true
 
-  '@reown/appkit-adapter-solana@2.0.0':
-    resolution: {integrity: sha512-+oOA+rwqZluDtnAnE9CRyLsDpBeue5UYOZRzRpgEPrSHGbtFG7cbNxkIMN/c3zYiRgz4nK5deen4b1tpsBCuCg==}
+  '@reown/appkit-adapter-solana@2.0.1-viem-network-types.0':
+    resolution: {integrity: sha512-O1FI+TQF+EmdfMy02nvtuL12/nNRbauEGWYvGduVyaS3bxRzPYXPa6NvZ7fCvAHQ2MuutycZo7zSDY9KA/T2eg==}
 
-  '@reown/appkit-adapter-wagmi@2.0.0':
-    resolution: {integrity: sha512-WmX/3H4IViKkIq8HH1cW4X15GMyEsI2GpgSZ9FLDem/RzBP/FE3mHu18EfqD2/mUTI9kSa67UyJA0T01rI/Caw==}
+  '@reown/appkit-adapter-wagmi@2.0.1-viem-network-types.0':
+    resolution: {integrity: sha512-aR+h+MVnoK69vUolEq+M/nQUEBQggq5ok8uZrCIddxJ2sKwUinnjvsL7EySjFJ1vdIsVcli+MeNfizYKWQltAw==}
     peerDependencies:
       '@wagmi/connectors': '>=8.0.0'
       '@wagmi/core': '>=3.0.0'
       viem: '>=2.55.13'
       wagmi: '>=3.0.0'
 
-  '@reown/appkit-common@2.0.0':
-    resolution: {integrity: sha512-U9BeSka8bSwRmmfbiIvBqAW32Gv1TUb0+v6Oy9Qq98DTlFmfrqV5dxX2YYQA8s7tOytRjlbUws/N57ClRw4apQ==}
+  '@reown/appkit-common@2.0.1-viem-network-types.0':
+    resolution: {integrity: sha512-DQ3YnQNEYsFp0bwgS/s1UR64GCtX/tYp3DdyTERYPUEjinGGFbLbs1HwfoD4PQa/XNL610n+q4BaZx4rDWztrg==}
 
-  '@reown/appkit-controllers@2.0.0':
-    resolution: {integrity: sha512-a7pDgctOH/pYLHG1YxOMzhHfaXXt7ezDs2lpTi4YiIAJmaoyl6LJQCf2y2ZUsJHpfVGiMGlnALabj+5p4zBtSA==}
+  '@reown/appkit-controllers@2.0.1-viem-network-types.0':
+    resolution: {integrity: sha512-MmfHNJJiWOS59xYyA0zlPvjNTBPqrtXhR9TLatLemTGgmfd5aEMCwOx5oEVMzvxqdRaN74u/rR1Cpd9cchs5Cg==}
 
-  '@reown/appkit-pay@2.0.0':
-    resolution: {integrity: sha512-3xo+RPT6I5mm/hX/rUcpD2x5szUDHFTwjMOdFTH/Y0dRqRviQ/sBefW74AxYd6K9x2l6sCQX6tO+Hij/Y+2lVA==}
+  '@reown/appkit-pay@2.0.1-viem-network-types.0':
+    resolution: {integrity: sha512-kFAYTkBm1bIeYx6nJJX9OAwoHyejGuFH4ZPt5bCwsJRrtmDo58GPi13y6km5qj/BuQu1U0dIzNRkn7dSuFpPqw==}
 
-  '@reown/appkit-polyfills@2.0.0':
-    resolution: {integrity: sha512-NhEotcqXjfQVy5jJHieMJDC8t2vj1+fdg3Aqg+4sUdNUbDI1Ch91NEppmhb9/yTCKbR5Rr4fbxTsaMRcOHhZVg==}
+  '@reown/appkit-polyfills@2.0.1-viem-network-types.0':
+    resolution: {integrity: sha512-+4hFTfj5Rx5HrQmW4znK4/OAHuqWgkUfr50UJbT5yMg7X9gMKJJ90BsTzu8tlwPsyz7ttpAgW2uvWvb5GEnITQ==}
 
-  '@reown/appkit-scaffold-ui@2.0.0':
-    resolution: {integrity: sha512-GIIrCg1rPJ4J5pq5D12wQHQbTx1l+Wz37Jgli/BkytZ2nayIhdSijUC4idkTdcFbnZNOXHhitLA7C2Xl9HwIiw==}
+  '@reown/appkit-scaffold-ui@2.0.1-viem-network-types.0':
+    resolution: {integrity: sha512-35KfWCG66wwTFbOglR1J1kzmELrV2D/3ClFpiORjVd6jvjHV0fN4n9LM2Lqf7e2+NtIVUytKSYlC/TSJCICGTA==}
 
-  '@reown/appkit-ui@2.0.0':
-    resolution: {integrity: sha512-pchJ6huKCB72aohZavF8Iu/n/lOlqbgwTWrsbpzoQczkhofRWRfkoOrMTH/NcFBat5gxQ5zT1i8LhjUH/IHdEA==}
+  '@reown/appkit-ui@2.0.1-viem-network-types.0':
+    resolution: {integrity: sha512-80zQIR/IABwi+aGmdltU663KlktiLx1Y51+d0rJk/9MdYDin322r6lCYitdy2ZFli7H5822P/49bbI96+Gz7sw==}
 
-  '@reown/appkit-utils@2.0.0':
-    resolution: {integrity: sha512-THA1ybgQus6c+Sl931mS8WbdwQXTnsldROVNJ/6JACF4gYYF54eMNkz6Xqpz9BeDNjqaOXYi1mcsCGsP7TbErg==}
+  '@reown/appkit-utils@2.0.1-viem-network-types.0':
+    resolution: {integrity: sha512-SQGBmscvJRbBrjcZ65gLgPxW5pEavOicOXNt0GqfDV99FX9xUiFk0hJsCRTHOwVWd66Lw5Fnd94idtdIQExa7g==}
     peerDependencies:
       valtio: 2.1.7
 
-  '@reown/appkit-wallet@2.0.0':
-    resolution: {integrity: sha512-KcR6SlvYNpZgqo0xZwSI/gpdeFT00OsQ66KQRUOb6Usfy9x2wvFMvcM+ob5KZs/Y2w+QgL++gHH0KlWZ60W89g==}
+  '@reown/appkit-wallet@2.0.1-viem-network-types.0':
+    resolution: {integrity: sha512-Eo3B8I2xM4tSSvbvtbxrre0/ghqX0FJb+NqgXlrUSAC53I/WEhuoxQG1e09TaXWANWQXmjzsgtT9xVvgi1AahQ==}
 
-  '@reown/appkit@2.0.0':
-    resolution: {integrity: sha512-yyDajcnTUK2Qd5NG5gk/lhADqSrgSMAVn4/+cL67ngdt8hWCm2uUDuW/1gJ3sgqD1OTQmgIYkHKRCnYBDG4x1g==}
+  '@reown/appkit@2.0.1-viem-network-types.0':
+    resolution: {integrity: sha512-dstSWooOX2akPXeiorn1kac5zjHPk3uF8Jvx7RNSZ8TFDUmTsMZIbuILfby7okYSUp7lBvKqj1US8S3NSSqCnQ==}
 
   '@rolldown/binding-android-arm64@1.2.1':
     resolution: {integrity: sha512-02hOeOSryYxVrOIphmLAsqnCJWxwlzFk+pEt/N/i6OgT3lShHO7xGCU5cpgchRDHboAEbSjzgGh+O/u1GswQmA==}
@@ -7255,14 +7255,14 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@reown/appkit-adapter-solana@2.0.0(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(zod@3.25.76)':
+  '@reown/appkit-adapter-solana@2.0.1-viem-network-types.0(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(zod@3.25.76)':
     dependencies:
-      '@reown/appkit': 2.0.0(@solana/kit@8.3.0(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(zod@3.25.76)
-      '@reown/appkit-common': 2.0.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
-      '@reown/appkit-controllers': 2.0.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
-      '@reown/appkit-polyfills': 2.0.0
-      '@reown/appkit-utils': 2.0.0(@solana/kit@8.3.0(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(valtio@2.1.7(@types/react@19.3.3)(react@19.3.1))(zod@3.25.76)
-      '@reown/appkit-wallet': 2.0.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)
+      '@reown/appkit': 2.0.1-viem-network-types.0(@solana/kit@8.3.0(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(zod@3.25.76)
+      '@reown/appkit-common': 2.0.1-viem-network-types.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
+      '@reown/appkit-controllers': 2.0.1-viem-network-types.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
+      '@reown/appkit-polyfills': 2.0.1-viem-network-types.0
+      '@reown/appkit-utils': 2.0.1-viem-network-types.0(@solana/kit@8.3.0(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(valtio@2.1.7(@types/react@19.3.3)(react@19.3.1))(zod@3.25.76)
+      '@reown/appkit-wallet': 2.0.1-viem-network-types.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)
       '@solana-program/compute-budget': 0.19.0(@solana/kit@8.3.0(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))
       '@solana-program/token': 0.17.0(@solana/kit@8.3.0(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))
       '@solana/compat': 8.3.0(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)
@@ -7317,15 +7317,15 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@reown/appkit-adapter-wagmi@2.0.0(fcb3daffe9ff13b55e8dfb1efbc8649d)':
+  '@reown/appkit-adapter-wagmi@2.0.1-viem-network-types.0(fcb3daffe9ff13b55e8dfb1efbc8649d)':
     dependencies:
-      '@reown/appkit': 2.0.0(@solana/kit@5.5.1(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(zod@3.25.76)
-      '@reown/appkit-common': 2.0.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
-      '@reown/appkit-controllers': 2.0.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
-      '@reown/appkit-polyfills': 2.0.0
-      '@reown/appkit-scaffold-ui': 2.0.0(@solana/kit@5.5.1(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(valtio@2.1.7(@types/react@19.3.3)(react@19.3.1))(zod@3.25.76)
-      '@reown/appkit-utils': 2.0.0(@solana/kit@5.5.1(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(valtio@2.1.7(@types/react@19.3.3)(react@19.3.1))(zod@3.25.76)
-      '@reown/appkit-wallet': 2.0.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)
+      '@reown/appkit': 2.0.1-viem-network-types.0(@solana/kit@5.5.1(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(zod@3.25.76)
+      '@reown/appkit-common': 2.0.1-viem-network-types.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
+      '@reown/appkit-controllers': 2.0.1-viem-network-types.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
+      '@reown/appkit-polyfills': 2.0.1-viem-network-types.0
+      '@reown/appkit-scaffold-ui': 2.0.1-viem-network-types.0(@solana/kit@5.5.1(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(valtio@2.1.7(@types/react@19.3.3)(react@19.3.1))(zod@3.25.76)
+      '@reown/appkit-utils': 2.0.1-viem-network-types.0(@solana/kit@5.5.1(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(valtio@2.1.7(@types/react@19.3.3)(react@19.3.1))(zod@3.25.76)
+      '@reown/appkit-wallet': 2.0.1-viem-network-types.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)
       '@wagmi/connectors': 8.2.5(@coinbase/wallet-sdk@4.3.6(@types/react@19.3.3)(bufferutil@4.2.0)(react@19.3.1)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(zod@3.25.76))(@safe-global/safe-apps-provider@0.18.6(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76))(@safe-global/safe-apps-sdk@9.1.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76))(@wagmi/core@3.6.10(@tanstack/query-core@5.108.6)(@types/react@19.3.3)(react@19.3.1)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(viem@2.58.10(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)))(typescript@5.9.3)(viem@2.58.10(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76))
       '@wagmi/core': 3.6.10(@tanstack/query-core@5.108.6)(@types/react@19.3.3)(react@19.3.1)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(viem@2.58.10(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76))
       '@walletconnect/universal-provider': 2.23.7(bufferutil@4.2.0)(db0@0.3.4)(typescript@5.9.3)(zod@3.25.76)
@@ -7369,7 +7369,7 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@reown/appkit-common@2.0.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.22.4)':
+  '@reown/appkit-common@2.0.1-viem-network-types.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.22.4)':
     dependencies:
       big.js: 6.2.2
       dayjs: 1.11.13
@@ -7381,7 +7381,7 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@reown/appkit-common@2.0.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)':
+  '@reown/appkit-common@2.0.1-viem-network-types.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)':
     dependencies:
       big.js: 6.2.2
       dayjs: 1.11.13
@@ -7393,10 +7393,10 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@reown/appkit-controllers@2.0.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)':
+  '@reown/appkit-controllers@2.0.1-viem-network-types.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)':
     dependencies:
-      '@reown/appkit-common': 2.0.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
-      '@reown/appkit-wallet': 2.0.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)
+      '@reown/appkit-common': 2.0.1-viem-network-types.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
+      '@reown/appkit-wallet': 2.0.1-viem-network-types.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)
       '@walletconnect/universal-provider': 2.23.7(bufferutil@4.2.0)(db0@0.3.4)(typescript@5.9.3)(zod@3.25.76)
       valtio: 2.1.7(@types/react@19.3.3)(react@19.3.1)
       viem: 2.58.10(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
@@ -7429,12 +7429,12 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@reown/appkit-pay@2.0.0(@solana/kit@5.5.1(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(zod@3.25.76)':
+  '@reown/appkit-pay@2.0.1-viem-network-types.0(@solana/kit@5.5.1(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(zod@3.25.76)':
     dependencies:
-      '@reown/appkit-common': 2.0.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
-      '@reown/appkit-controllers': 2.0.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
-      '@reown/appkit-ui': 2.0.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
-      '@reown/appkit-utils': 2.0.0(@solana/kit@5.5.1(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(valtio@2.1.7(@types/react@19.3.3)(react@19.3.1))(zod@3.25.76)
+      '@reown/appkit-common': 2.0.1-viem-network-types.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
+      '@reown/appkit-controllers': 2.0.1-viem-network-types.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
+      '@reown/appkit-ui': 2.0.1-viem-network-types.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
+      '@reown/appkit-utils': 2.0.1-viem-network-types.0(@solana/kit@5.5.1(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(valtio@2.1.7(@types/react@19.3.3)(react@19.3.1))(zod@3.25.76)
       lit: 3.3.0
       valtio: 2.1.7(@types/react@19.3.3)(react@19.3.1)
     transitivePeerDependencies:
@@ -7474,12 +7474,12 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@reown/appkit-pay@2.0.0(@solana/kit@8.3.0(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(zod@3.25.76)':
+  '@reown/appkit-pay@2.0.1-viem-network-types.0(@solana/kit@8.3.0(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(zod@3.25.76)':
     dependencies:
-      '@reown/appkit-common': 2.0.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
-      '@reown/appkit-controllers': 2.0.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
-      '@reown/appkit-ui': 2.0.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
-      '@reown/appkit-utils': 2.0.0(@solana/kit@8.3.0(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(valtio@2.1.7(@types/react@19.3.3)(react@19.3.1))(zod@3.25.76)
+      '@reown/appkit-common': 2.0.1-viem-network-types.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
+      '@reown/appkit-controllers': 2.0.1-viem-network-types.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
+      '@reown/appkit-ui': 2.0.1-viem-network-types.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
+      '@reown/appkit-utils': 2.0.1-viem-network-types.0(@solana/kit@8.3.0(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(valtio@2.1.7(@types/react@19.3.3)(react@19.3.1))(zod@3.25.76)
       lit: 3.3.0
       valtio: 2.1.7(@types/react@19.3.3)(react@19.3.1)
     transitivePeerDependencies:
@@ -7519,18 +7519,18 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@reown/appkit-polyfills@2.0.0':
+  '@reown/appkit-polyfills@2.0.1-viem-network-types.0':
     dependencies:
       buffer: 6.0.3
 
-  '@reown/appkit-scaffold-ui@2.0.0(@solana/kit@5.5.1(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(valtio@2.1.7(@types/react@19.3.3)(react@19.3.1))(zod@3.25.76)':
+  '@reown/appkit-scaffold-ui@2.0.1-viem-network-types.0(@solana/kit@5.5.1(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(valtio@2.1.7(@types/react@19.3.3)(react@19.3.1))(zod@3.25.76)':
     dependencies:
-      '@reown/appkit-common': 2.0.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
-      '@reown/appkit-controllers': 2.0.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
-      '@reown/appkit-pay': 2.0.0(@solana/kit@5.5.1(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(zod@3.25.76)
-      '@reown/appkit-ui': 2.0.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
-      '@reown/appkit-utils': 2.0.0(@solana/kit@5.5.1(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(valtio@2.1.7(@types/react@19.3.3)(react@19.3.1))(zod@3.25.76)
-      '@reown/appkit-wallet': 2.0.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)
+      '@reown/appkit-common': 2.0.1-viem-network-types.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
+      '@reown/appkit-controllers': 2.0.1-viem-network-types.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
+      '@reown/appkit-pay': 2.0.1-viem-network-types.0(@solana/kit@5.5.1(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(zod@3.25.76)
+      '@reown/appkit-ui': 2.0.1-viem-network-types.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
+      '@reown/appkit-utils': 2.0.1-viem-network-types.0(@solana/kit@5.5.1(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(valtio@2.1.7(@types/react@19.3.3)(react@19.3.1))(zod@3.25.76)
+      '@reown/appkit-wallet': 2.0.1-viem-network-types.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)
       lit: 3.3.0
     transitivePeerDependencies:
       - '@azure/app-configuration'
@@ -7570,14 +7570,14 @@ snapshots:
       - valtio
       - zod
 
-  '@reown/appkit-scaffold-ui@2.0.0(@solana/kit@8.3.0(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(valtio@2.1.7(@types/react@19.3.3)(react@19.3.1))(zod@3.25.76)':
+  '@reown/appkit-scaffold-ui@2.0.1-viem-network-types.0(@solana/kit@8.3.0(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(valtio@2.1.7(@types/react@19.3.3)(react@19.3.1))(zod@3.25.76)':
     dependencies:
-      '@reown/appkit-common': 2.0.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
-      '@reown/appkit-controllers': 2.0.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
-      '@reown/appkit-pay': 2.0.0(@solana/kit@8.3.0(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(zod@3.25.76)
-      '@reown/appkit-ui': 2.0.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
-      '@reown/appkit-utils': 2.0.0(@solana/kit@8.3.0(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(valtio@2.1.7(@types/react@19.3.3)(react@19.3.1))(zod@3.25.76)
-      '@reown/appkit-wallet': 2.0.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)
+      '@reown/appkit-common': 2.0.1-viem-network-types.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
+      '@reown/appkit-controllers': 2.0.1-viem-network-types.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
+      '@reown/appkit-pay': 2.0.1-viem-network-types.0(@solana/kit@8.3.0(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(zod@3.25.76)
+      '@reown/appkit-ui': 2.0.1-viem-network-types.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
+      '@reown/appkit-utils': 2.0.1-viem-network-types.0(@solana/kit@8.3.0(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(valtio@2.1.7(@types/react@19.3.3)(react@19.3.1))(zod@3.25.76)
+      '@reown/appkit-wallet': 2.0.1-viem-network-types.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)
       lit: 3.3.0
     transitivePeerDependencies:
       - '@azure/app-configuration'
@@ -7617,12 +7617,12 @@ snapshots:
       - valtio
       - zod
 
-  '@reown/appkit-ui@2.0.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)':
+  '@reown/appkit-ui@2.0.1-viem-network-types.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)':
     dependencies:
       '@phosphor-icons/webcomponents': 2.1.5
-      '@reown/appkit-common': 2.0.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
-      '@reown/appkit-controllers': 2.0.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
-      '@reown/appkit-wallet': 2.0.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)
+      '@reown/appkit-common': 2.0.1-viem-network-types.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
+      '@reown/appkit-controllers': 2.0.1-viem-network-types.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
+      '@reown/appkit-wallet': 2.0.1-viem-network-types.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)
       lit: 3.3.0
       qrcode: 1.5.3
     transitivePeerDependencies:
@@ -7654,12 +7654,12 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@reown/appkit-utils@2.0.0(@solana/kit@5.5.1(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(valtio@2.1.7(@types/react@19.3.3)(react@19.3.1))(zod@3.25.76)':
+  '@reown/appkit-utils@2.0.1-viem-network-types.0(@solana/kit@5.5.1(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(valtio@2.1.7(@types/react@19.3.3)(react@19.3.1))(zod@3.25.76)':
     dependencies:
-      '@reown/appkit-common': 2.0.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
-      '@reown/appkit-controllers': 2.0.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
-      '@reown/appkit-polyfills': 2.0.0
-      '@reown/appkit-wallet': 2.0.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)
+      '@reown/appkit-common': 2.0.1-viem-network-types.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
+      '@reown/appkit-controllers': 2.0.1-viem-network-types.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
+      '@reown/appkit-polyfills': 2.0.1-viem-network-types.0
+      '@reown/appkit-wallet': 2.0.1-viem-network-types.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)
       '@wallet-standard/wallet': 1.1.0
       '@walletconnect/logger': 3.0.2
       '@walletconnect/universal-provider': 2.23.7(bufferutil@4.2.0)(db0@0.3.4)(typescript@5.9.3)(zod@3.25.76)
@@ -7711,12 +7711,12 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@reown/appkit-utils@2.0.0(@solana/kit@8.3.0(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(valtio@2.1.7(@types/react@19.3.3)(react@19.3.1))(zod@3.25.76)':
+  '@reown/appkit-utils@2.0.1-viem-network-types.0(@solana/kit@8.3.0(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(valtio@2.1.7(@types/react@19.3.3)(react@19.3.1))(zod@3.25.76)':
     dependencies:
-      '@reown/appkit-common': 2.0.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
-      '@reown/appkit-controllers': 2.0.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
-      '@reown/appkit-polyfills': 2.0.0
-      '@reown/appkit-wallet': 2.0.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)
+      '@reown/appkit-common': 2.0.1-viem-network-types.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
+      '@reown/appkit-controllers': 2.0.1-viem-network-types.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
+      '@reown/appkit-polyfills': 2.0.1-viem-network-types.0
+      '@reown/appkit-wallet': 2.0.1-viem-network-types.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)
       '@wallet-standard/wallet': 1.1.0
       '@walletconnect/logger': 3.0.2
       '@walletconnect/universal-provider': 2.23.7(bufferutil@4.2.0)(db0@0.3.4)(typescript@5.9.3)(zod@3.25.76)
@@ -7768,10 +7768,10 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@reown/appkit-wallet@2.0.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)':
+  '@reown/appkit-wallet@2.0.1-viem-network-types.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)':
     dependencies:
-      '@reown/appkit-common': 2.0.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.22.4)
-      '@reown/appkit-polyfills': 2.0.0
+      '@reown/appkit-common': 2.0.1-viem-network-types.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.22.4)
+      '@reown/appkit-polyfills': 2.0.1-viem-network-types.0
       '@walletconnect/logger': 3.0.2
       zod: 3.22.4
     transitivePeerDependencies:
@@ -7780,16 +7780,16 @@ snapshots:
       - typescript
       - utf-8-validate
 
-  '@reown/appkit@2.0.0(@solana/kit@5.5.1(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(zod@3.25.76)':
+  '@reown/appkit@2.0.1-viem-network-types.0(@solana/kit@5.5.1(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(zod@3.25.76)':
     dependencies:
-      '@reown/appkit-common': 2.0.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
-      '@reown/appkit-controllers': 2.0.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
-      '@reown/appkit-pay': 2.0.0(@solana/kit@5.5.1(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(zod@3.25.76)
-      '@reown/appkit-polyfills': 2.0.0
-      '@reown/appkit-scaffold-ui': 2.0.0(@solana/kit@5.5.1(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(valtio@2.1.7(@types/react@19.3.3)(react@19.3.1))(zod@3.25.76)
-      '@reown/appkit-ui': 2.0.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
-      '@reown/appkit-utils': 2.0.0(@solana/kit@5.5.1(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(valtio@2.1.7(@types/react@19.3.3)(react@19.3.1))(zod@3.25.76)
-      '@reown/appkit-wallet': 2.0.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)
+      '@reown/appkit-common': 2.0.1-viem-network-types.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
+      '@reown/appkit-controllers': 2.0.1-viem-network-types.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
+      '@reown/appkit-pay': 2.0.1-viem-network-types.0(@solana/kit@5.5.1(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(zod@3.25.76)
+      '@reown/appkit-polyfills': 2.0.1-viem-network-types.0
+      '@reown/appkit-scaffold-ui': 2.0.1-viem-network-types.0(@solana/kit@5.5.1(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(valtio@2.1.7(@types/react@19.3.3)(react@19.3.1))(zod@3.25.76)
+      '@reown/appkit-ui': 2.0.1-viem-network-types.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
+      '@reown/appkit-utils': 2.0.1-viem-network-types.0(@solana/kit@5.5.1(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(valtio@2.1.7(@types/react@19.3.3)(react@19.3.1))(zod@3.25.76)
+      '@reown/appkit-wallet': 2.0.1-viem-network-types.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)
       '@walletconnect/universal-provider': 2.23.7(bufferutil@4.2.0)(db0@0.3.4)(typescript@5.9.3)(zod@3.25.76)
       bs58: 6.0.0
       semver: 7.7.2
@@ -7834,16 +7834,16 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@reown/appkit@2.0.0(@solana/kit@8.3.0(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(zod@3.25.76)':
+  '@reown/appkit@2.0.1-viem-network-types.0(@solana/kit@8.3.0(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(zod@3.25.76)':
     dependencies:
-      '@reown/appkit-common': 2.0.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
-      '@reown/appkit-controllers': 2.0.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
-      '@reown/appkit-pay': 2.0.0(@solana/kit@8.3.0(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(zod@3.25.76)
-      '@reown/appkit-polyfills': 2.0.0
-      '@reown/appkit-scaffold-ui': 2.0.0(@solana/kit@8.3.0(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(valtio@2.1.7(@types/react@19.3.3)(react@19.3.1))(zod@3.25.76)
-      '@reown/appkit-ui': 2.0.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
-      '@reown/appkit-utils': 2.0.0(@solana/kit@8.3.0(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(valtio@2.1.7(@types/react@19.3.3)(react@19.3.1))(zod@3.25.76)
-      '@reown/appkit-wallet': 2.0.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)
+      '@reown/appkit-common': 2.0.1-viem-network-types.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
+      '@reown/appkit-controllers': 2.0.1-viem-network-types.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
+      '@reown/appkit-pay': 2.0.1-viem-network-types.0(@solana/kit@8.3.0(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(zod@3.25.76)
+      '@reown/appkit-polyfills': 2.0.1-viem-network-types.0
+      '@reown/appkit-scaffold-ui': 2.0.1-viem-network-types.0(@solana/kit@8.3.0(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(valtio@2.1.7(@types/react@19.3.3)(react@19.3.1))(zod@3.25.76)
+      '@reown/appkit-ui': 2.0.1-viem-network-types.0(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(react@19.3.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
+      '@reown/appkit-utils': 2.0.1-viem-network-types.0(@solana/kit@8.3.0(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0))(@solana/sysvars@5.5.1(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3))(@types/react@19.3.3)(bufferutil@4.2.0)(db0@0.3.4)(debug@4.4.3(supports-color@7.2.0))(fastestsmallesttextencoderdecoder@1.0.22)(react@19.3.1)(supports-color@7.2.0)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(utf-8-validate@6.1.0)(valtio@2.1.7(@types/react@19.3.3)(react@19.3.1))(zod@3.25.76)
+      '@reown/appkit-wallet': 2.0.1-viem-network-types.0(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)
       '@walletconnect/universal-provider': 2.23.7(bufferutil@4.2.0)(db0@0.3.4)(typescript@5.9.3)(zod@3.25.76)
       bs58: 6.0.0
       semver: 7.7.2

@@ -1,5 +1,6 @@
 import { createAppKit } from "@reown/appkit/react";
 import { WagmiAdapter } from "@reown/appkit-adapter-wagmi";
+import { SolanaAdapter } from "@reown/appkit-adapter-solana/react";
 
 import {
   mainnet,
@@ -8,9 +9,11 @@ import {
   bsc,
   base,
   arbitrum,
+  solana,
+  solanaTestnet,
+  solanaDevnet,
   type AppKitNetwork,
 } from "@reown/appkit/networks";
-
 
 const projectId = import.meta.env["VITE_REOWN_PROJECT_ID"];
 
@@ -20,7 +23,8 @@ if (!projectId) {
   );
 }
 
-export const networks: [AppKitNetwork, ...AppKitNetwork[]] = [
+// EVM networks
+export const evmNetworks: [AppKitNetwork, ...AppKitNetwork[]] = [
   mainnet,
   sepolia,
   polygon,
@@ -29,20 +33,32 @@ export const networks: [AppKitNetwork, ...AppKitNetwork[]] = [
   arbitrum,
 ];
 
+// Solana + EVM networks
+export const networks: [AppKitNetwork, ...AppKitNetwork[]] = [
+  ...evmNetworks,
+  solana,
+  solanaTestnet,
+  solanaDevnet,
+];
 
+// EVM adapter
 export const wagmiAdapter = new WagmiAdapter({
   projectId,
-  networks,
+  networks: evmNetworks,
   ssr: true,
 });
 
 export const wagmiConfig = wagmiAdapter.wagmiConfig;
 
+// Solana adapter
+export const solanaAdapter = new SolanaAdapter();
+
 const appUrl =
   import.meta.env["VITE_APP_URL"] || "http://localhost:3000";
 
+// Initialise AppKit with both adapters
 export const appKit = createAppKit({
-  adapters: [wagmiAdapter],
+  adapters: [wagmiAdapter, solanaAdapter],
   projectId,
   networks,
 
