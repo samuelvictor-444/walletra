@@ -99,14 +99,14 @@ function WalletConnectContent({
 }) {
   const { open } = useAppKit();
   const { walletInfo } = useWalletInfo();
-  const { caipNetwork } = useAppKitNetwork();
+  const { caipNetwork, caipNetworkId } = useAppKitNetwork();
 
   const evmAccount = useAppKitAccount({
-    chainNamespace: "eip155",
+    namespace: "eip155",
   });
 
   const solanaAccount = useAppKitAccount({
-    chainNamespace: "solana",
+    namespace: "solana",
   });
 
   const {
@@ -135,16 +135,24 @@ function WalletConnectContent({
   const [returnedFromWallet, setReturnedFromWallet] =
     useState(false);
 
-  // Determine the active namespace.
-  const activeNetworkId = String(caipNetwork?.id ?? "");
+  // Determine the active namespace using the full CAIP-2 network ID.
+  // caipNetwork.id may be only the chain reference (for example, 1 or
+  // a Solana genesis identifier), so it must not be used for namespace
+  // detection on its own.
+  const activeNetworkId = String(
+    caipNetworkId ?? caipNetwork?.id ?? "",
+  );
 
-  const activeNamespace = activeNetworkId.startsWith("solana:")
-    ? "solana"
-    : activeNetworkId.startsWith("eip155:")
-      ? "eip155"
-      : solanaAccount.isConnected && !evmAccount.isConnected
-        ? "solana"
-        : "eip155";
+  const activeNamespace =
+    activeNetworkId.startsWith("solana:")
+      ? "solana"
+      : activeNetworkId.startsWith("eip155:")
+        ? "eip155"
+        : solanaAccount.isConnected && !evmAccount.isConnected
+          ? "solana"
+          : evmAccount.isConnected
+            ? "eip155"
+            : "eip155";
 
   // Read the account from the appropriate namespace.
   const isConnected =
@@ -241,17 +249,36 @@ function WalletConnectContent({
       ? `0x${chainId.toString(16)}`
       : "";
 
+
+
+
+  // AppKit may expose either the full CAIP-2 network ID
+  // (solana:<genesis-hash>) or just the Solana chain reference.
+  const solanaNetworkReference = activeNetworkId.startsWith("solana:")
+    ? activeNetworkId.slice("solana:".length)
+    : String(caipNetwork?.id ?? activeNetworkId);
+
+  const solanaClusterName =
+    solanaNetworkReference === "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp"
+      ? "Mainnet"
+      : solanaNetworkReference === "EtWTRABZaYq6iMfeYKouRu166VU2xqa1"
+        ? "Devnet"
+        : solanaNetworkReference === "4uhcVJyU9pJkvQyS88uRDiswHXSCkY3z"
+          ? "Testnet"
+          : "Unknown cluster";
+
   const networkName =
     activeNamespace === "solana"
-      ? caipNetwork?.name ?? "Solana"
+      ? "Solana"
       : chainIdHex
         ? getNetworkName(chainIdHex)
         : caipNetwork?.name ?? "Unknown Network";
 
   const displayedChainId =
     activeNamespace === "solana"
-      ? activeNetworkId || "Unknown"
+      ? solanaClusterName
       : chainId ?? "Unknown";
+
 
   async function handleConnect() {
     if (loading || disconnecting) return;
@@ -379,7 +406,7 @@ function WalletConnectContent({
                   <div className="rounded-xl border border-border bg-muted/40 p-4 text-left">
                     <p className="text-xs text-muted-foreground">
                       {activeNamespace === "solana"
-                        ? "NETWORK ID"
+                        ? "CLUSTER"
                         : "CHAIN ID"}
                     </p>
 
