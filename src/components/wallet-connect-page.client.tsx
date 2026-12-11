@@ -1,6 +1,10 @@
 
 import { useAppKit, useWalletInfo } from "@reown/appkit/react";
-import { useAccount, WagmiProvider } from "wagmi";
+import {
+  useAccount,
+  useDisconnect,
+  WagmiProvider,
+} from "wagmi";
 import { wagmiConfig } from "@/lib/reown.client";
 
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -95,6 +99,11 @@ function WalletConnectContent({
     connector,
   } = useAccount();
 
+  const {
+    disconnect,
+    isPending: disconnecting,
+  } = useDisconnect();
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -126,7 +135,7 @@ function WalletConnectContent({
       normalizedDetectedWallet === "walletconnect");
 
   async function handleConnect() {
-    if (loading) return;
+    if (loading || disconnecting) return;
 
     setLoading(true);
     setError("");
@@ -145,6 +154,25 @@ function WalletConnectContent({
     } finally {
       setLoading(false);
     }
+  }
+
+  function handleDisconnect() {
+    if (disconnecting) return;
+
+    setError("");
+
+    disconnect(
+      {},
+      {
+        onError: (err) => {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Unable to disconnect wallet.",
+          );
+        },
+      },
+    );
   }
 
   function handleOpenVerification() {
@@ -238,6 +266,25 @@ function WalletConnectContent({
                 >
                   Open Security Demonstration
                 </button>
+
+                <button
+                  type="button"
+                  onClick={handleDisconnect}
+                  disabled={disconnecting}
+                  className="mt-3 w-full rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {disconnecting ? (
+                    <span className="inline-flex items-center justify-center gap-2">
+                      <LoaderCircle
+                        size={16}
+                        className="animate-spin"
+                      />
+                      Disconnecting...
+                    </span>
+                  ) : (
+                    "Disconnect Wallet"
+                  )}
+                </button>
               </>
             ) : (
               <>
@@ -268,8 +315,27 @@ function WalletConnectContent({
                     <p className="mt-2 text-xs text-muted-foreground">
                       {walletIdentityUnknown
                         ? "AppKit has not supplied the actual mobile wallet name. We cannot confirm which wallet is connected yet."
-                        : `You selected ${selectedWallet}. Choose that wallet in AppKit to connect it.`}
+                        : `You selected ${selectedWallet}. Disconnect the current wallet before connecting another.`}
                     </p>
+
+                    <button
+                      type="button"
+                      onClick={handleDisconnect}
+                      disabled={disconnecting}
+                      className="mt-3 w-full rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-background disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {disconnecting ? (
+                        <span className="inline-flex items-center justify-center gap-2">
+                          <LoaderCircle
+                            size={16}
+                            className="animate-spin"
+                          />
+                          Disconnecting...
+                        </span>
+                      ) : (
+                        "Disconnect Current Wallet"
+                      )}
+                    </button>
                   </div>
                 ) : (
                   <p className="mt-2 text-sm text-muted-foreground">
@@ -281,7 +347,7 @@ function WalletConnectContent({
                 <button
                   type="button"
                   onClick={handleConnect}
-                  disabled={loading}
+                  disabled={loading || disconnecting || anotherWalletIsConnected}
                   aria-label={
                     loading
                       ? "Opening wallet connection"
@@ -305,7 +371,7 @@ function WalletConnectContent({
 
                       <span>
                         {anotherWalletIsConnected
-                          ? `Choose ${selectedWallet}`
+                          ? `Disconnect ${detectedWalletName || "Current Wallet"} First`
                           : `Connect ${selectedWallet}`}
                       </span>
                     </>
