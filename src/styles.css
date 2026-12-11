@@ -1046,3 +1046,18 @@
     padding: 1rem;
   }
 }
+
+.connect-wallet-icon .wallet-mark {
+  width: 100%;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  padding: 0;
+}
+
+.connect-wallet-icon .wallet-mark svg {
+  width: 18px;
+  height: 18px;
+}

@@ -36,12 +36,27 @@ const fallbackMarks = {
   bybit: Layers3,
 } as const;
 
-export function WalletMark({ wallet, className = "" }: { wallet: WalletRecord; className?: string }) {
+export function WalletMark({
+  wallet,
+  className = "",
+  size = 24,
+}: {
+  wallet: WalletRecord;
+  className?: string;
+  size?: number;
+}) {
   const OfficialIcon = walletIcons[wallet.icon as keyof typeof walletIcons];
   const FallbackIcon = fallbackMarks[wallet.icon as keyof typeof fallbackMarks];
+
   return (
     <span className={`wallet-mark ${className}`} aria-hidden="true">
-      {OfficialIcon ? <OfficialIcon size={34} variant="branded" /> : FallbackIcon ? <FallbackIcon size={29} strokeWidth={1.8} /> : <Sparkles size={27} />}
+      {OfficialIcon ? (
+        <OfficialIcon size={size} variant="branded" />
+      ) : FallbackIcon ? (
+        <FallbackIcon size={size} strokeWidth={1.8} />
+      ) : (
+        <Sparkles size={size} />
+      )}
     </span>
   );
 }

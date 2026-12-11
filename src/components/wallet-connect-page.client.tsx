@@ -431,42 +431,37 @@ function WalletConnectContent({
                   )}
 
                 <button
-                  type="button"
-                  onClick={handleConnect}
-                  disabled={
-                    loading ||
-                    disconnecting ||
-                    anotherWalletIsConnected
-                  }
-                  aria-label={
-                    loading
-                      ? "Connecting wallet"
-                      : `Connect ${selectedWallet}`
-                  }
-                  className="mt-5 mx-auto flex w-full max-w-xs items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {loading ? (
-                    <LoaderCircle
-                      size={20}
-                      className="animate-spin"
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <>
-                      <span className="flex h-5 w-5 items-center justify-center overflow-hidden">
-                        <WalletMark
-                          wallet={getSelectedWalletMark(selectedWallet)}
-                        />
-                      </span>
+  type="button"
+  onClick={handleConnect}
+  disabled={loading || disconnecting || anotherWalletIsConnected}
+  aria-label={
+    loading ? "Connecting wallet" : `Connect ${selectedWallet}`
+  }
+  className="mt-5 mx-auto flex w-full max-w-xs items-center justify-center gap-3 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+>
+  {loading ? (
+    <LoaderCircle
+      size={20}
+      className="animate-spin"
+      aria-hidden="true"
+    />
+  ) : (
+    <>
+<span className="connect-wallet-icon flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-white">
+  <WalletMark
+    wallet={getSelectedWalletMark(selectedWallet)}
+    size={18}
+  />
+</span>
 
-                      <span>
-                        {anotherWalletIsConnected
-                          ? `Disconnect ${detectedWalletName || "Current Wallet"} First`
-                          : `Connect ${selectedWallet}`}
-                      </span>
-                    </>
-                  )}
-                </button>
+      <span>
+        {anotherWalletIsConnected
+          ? `Disconnect ${detectedWalletName || "Current Wallet"} First`
+          : `Connect ${selectedWallet}`}
+      </span>
+    </>
+  )}
+</button>
 
                 <p className="mt-2 text-xs text-muted-foreground">
                   Powered by Reown AppKit.
