@@ -1,10 +1,17 @@
 
-import { useAppKit, useWalletInfo } from "@reown/appkit/react";
+import {
+  useAppKit,
+  useAppKitAccount,
+  useAppKitNetwork,
+  useDisconnect as useAppKitDisconnect,
+  useWalletInfo,
+} from "@reown/appkit/react";
+
 import {
   useConnection,
-  useDisconnect,
   WagmiProvider,
 } from "wagmi";
+
 import { wagmiConfig } from "@/lib/reown.client";
 
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -38,9 +45,9 @@ const WALLET_ICON_MAP: Record<string, string> = {
   "Atomic Wallet": "atomic",
   Guarda: "guarda",
   Ledger: "ledger",
+  "Ledger Live": "ledger",
   Trezor: "trezor",
   BitBox: "bitbox",
-  SafePal: "safepal",
   Bybit: "bybit",
   Tangem: "tangem",
   Ellipal: "ellipal",
@@ -59,6 +66,8 @@ function normalizeWalletName(name: string): string {
   if (value.includes("phantom")) return "phantom";
   if (value.includes("atomic")) return "atomicwallet";
   if (value.includes("guarda")) return "guarda";
+  if (value.includes("ledger")) return "ledger";
+  if (value.includes("electrum")) return "electrum";
 
   return value;
 }
@@ -90,22 +99,31 @@ function WalletConnectContent({
 }) {
   const { open } = useAppKit();
   const { walletInfo } = useWalletInfo();
-  const navigate = useNavigate();
+  const { caipNetwork } = useAppKitNetwork();
+
+  const evmAccount = useAppKitAccount({
+    chainNamespace: "eip155",
+  });
+
+  const solanaAccount = useAppKitAccount({
+    chainNamespace: "solana",
+  });
 
   const {
-    address,
+    address: wagmiAddress,
     chainId,
-    isConnected,
     isConnecting,
     connector,
   } = useConnection();
 
   const {
-    disconnect,
-    isPending: disconnecting,
-  } = useDisconnect();
+    disconnect: disconnectAppKit,
+  } = useAppKitDisconnect();
+
+  const navigate = useNavigate();
 
   const [openingWallet, setOpeningWallet] = useState(false);
+  const [disconnecting, setDisconnecting] = useState(false);
   const [error, setError] = useState("");
 
   const [hasAttemptedConnection, setHasAttemptedConnection] =
@@ -116,6 +134,26 @@ function WalletConnectContent({
 
   const [returnedFromWallet, setReturnedFromWallet] =
     useState(false);
+
+  // Determine the active namespace.
+  const activeNetworkId = String(caipNetwork?.id ?? "");
+
+  const activeNamespace = activeNetworkId.startsWith("solana:")
+    ? "solana"
+    : activeNetworkId.startsWith("eip155:")
+      ? "eip155"
+      : solanaAccount.isConnected && !evmAccount.isConnected
+        ? "solana"
+        : "eip155";
+
+  // Read the account from the appropriate namespace.
+  const isConnected =
+    evmAccount.isConnected || solanaAccount.isConnected;
+
+  const address =
+    activeNamespace === "solana"
+      ? solanaAccount.address
+      : evmAccount.address ?? wagmiAddress;
 
   const loading = openingWallet || isConnecting;
 
@@ -197,6 +235,24 @@ function WalletConnectContent({
     (!detectedWalletName ||
       normalizedDetectedWallet === "walletconnect");
 
+  // Network information.
+  const chainIdHex =
+    activeNamespace === "eip155" && chainId
+      ? `0x${chainId.toString(16)}`
+      : "";
+
+  const networkName =
+    activeNamespace === "solana"
+      ? caipNetwork?.name ?? "Solana"
+      : chainIdHex
+        ? getNetworkName(chainIdHex)
+        : caipNetwork?.name ?? "Unknown Network";
+
+  const displayedChainId =
+    activeNamespace === "solana"
+      ? activeNetworkId || "Unknown"
+      : chainId ?? "Unknown";
+
   async function handleConnect() {
     if (loading || disconnecting) return;
 
@@ -208,9 +264,10 @@ function WalletConnectContent({
     setError("");
 
     try {
+      // Open the general AppKit connection modal.
+      // Do not force the EVM namespace.
       await open({
         view: "Connect",
-        namespace: "eip155",
       });
     } catch (err) {
       setError(
@@ -223,32 +280,29 @@ function WalletConnectContent({
     }
   }
 
-  function handleDisconnect() {
+  async function handleDisconnect() {
     if (disconnecting) return;
 
     setError("");
+    setDisconnecting(true);
 
-    disconnect(
-      {},
-      {
-        onError: (err) => {
-          setError(
-            err instanceof Error
-              ? err.message
-              : "Unable to disconnect wallet.",
-          );
-        },
-      },
-    );
+    try {
+      // Disconnect the AppKit session, including connected namespaces.
+      await disconnectAppKit();
+
+      setHasAttemptedConnection(false);
+      setLeftBrowserForWallet(false);
+      setReturnedFromWallet(false);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to disconnect wallet.",
+      );
+    } finally {
+      setDisconnecting(false);
+    }
   }
-
-  const chainIdHex = chainId
-    ? `0x${chainId.toString(16)}`
-    : "";
-
-  const networkName = chainIdHex
-    ? getNetworkName(chainIdHex)
-    : "Unknown Network";
 
   return (
     <div className="wallet-connect-page">
@@ -324,11 +378,13 @@ function WalletConnectContent({
 
                   <div className="rounded-xl border border-border bg-muted/40 p-4 text-left">
                     <p className="text-xs text-muted-foreground">
-                      CHAIN ID
+                      {activeNamespace === "solana"
+                        ? "NETWORK ID"
+                        : "CHAIN ID"}
                     </p>
 
-                    <p className="mt-2 font-mono text-sm font-semibold">
-                      {chainId ?? "Unknown"}
+                    <p className="mt-2 break-all font-mono text-sm font-semibold">
+                      {displayedChainId}
                     </p>
                   </div>
                 </div>
@@ -470,7 +526,7 @@ function WalletConnectContent({
                     </div>
                   )}
 
-                {/* Connect button */}
+                {/* Single Connect button */}
                 <button
                   type="button"
                   onClick={handleConnect}
@@ -537,12 +593,6 @@ function WalletConnectContent({
               Back to wallets
             </Link>
           </div>
-
-          {/* Bottom note */}
-          {/* <p className="mx-auto mt-6 max-w-md text-center text-xs leading-relaxed text-muted-foreground">
-            Walletra will never ask you to disclose your
-            wallet recovery phrase or private keys.
-          </p> */}
         </div>
       </main>
     </div>
