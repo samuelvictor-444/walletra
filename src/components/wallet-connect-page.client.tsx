@@ -12,7 +12,10 @@ import {
   WagmiProvider,
 } from "wagmi";
 
-import { wagmiConfig } from "@/lib/reown.client";
+import {
+  appKit,
+  wagmiConfig,
+} from "@/lib/reown.client";
 
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -135,10 +138,19 @@ function WalletConnectContent({
   const [returnedFromWallet, setReturnedFromWallet] =
     useState(false);
 
-  // Determine the active namespace using the full CAIP-2 network ID.
-  // caipNetwork.id may be only the chain reference (for example, 1 or
-  // a Solana genesis identifier), so it must not be used for namespace
-  // detection on its own.
+  // Subscribe to Reown account updates.
+  // This detects updates but does not fabricate account changes.
+  useEffect(() => {
+    const unsubscribe = appKit.subscribeAccount((account) => {
+      console.log("[Walletra] Reown account update:", account);
+    });
+
+    return () => {
+      unsubscribe();
+    };
+  }, []);
+
+  // Determine active namespace.
   const activeNetworkId = String(
     caipNetworkId ?? caipNetwork?.id ?? "",
   );
@@ -154,7 +166,6 @@ function WalletConnectContent({
             ? "eip155"
             : "eip155";
 
-  // Read the account from the appropriate namespace.
   const isConnected =
     evmAccount.isConnected || solanaAccount.isConnected;
 
@@ -165,7 +176,7 @@ function WalletConnectContent({
 
   const loading = openingWallet || isConnecting;
 
-  // Detect when the user leaves the browser and returns from a wallet app.
+  // Detect when the user leaves the browser and returns.
   useEffect(() => {
     if (!hasAttemptedConnection) return;
 
@@ -249,11 +260,6 @@ function WalletConnectContent({
       ? `0x${chainId.toString(16)}`
       : "";
 
-
-
-
-  // AppKit may expose either the full CAIP-2 network ID
-  // (solana:<genesis-hash>) or just the Solana chain reference.
   const solanaNetworkReference = activeNetworkId.startsWith("solana:")
     ? activeNetworkId.slice("solana:".length)
     : String(caipNetwork?.id ?? activeNetworkId);
@@ -279,7 +285,6 @@ function WalletConnectContent({
       ? solanaClusterName
       : chainId ?? "Unknown";
 
-
   async function handleConnect() {
     if (loading || disconnecting) return;
 
@@ -291,8 +296,6 @@ function WalletConnectContent({
     setError("");
 
     try {
-      // Open the general AppKit connection modal.
-      // Do not force the EVM namespace.
       await open({
         view: "Connect",
       });
@@ -314,7 +317,6 @@ function WalletConnectContent({
     setDisconnecting(true);
 
     try {
-      // Disconnect the AppKit session, including connected namespaces.
       await disconnectAppKit();
 
       setHasAttemptedConnection(false);
@@ -351,8 +353,6 @@ function WalletConnectContent({
           </header>
 
           <div className="wallet-connect-card mx-auto w-full max-w-lg rounded-2xl border border-border bg-card p-6 text-center shadow-sm">
-
-            {/* Wallet identity */}
             <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-border bg-muted/50">
               <WalletMark
                 wallet={getSelectedWalletMark(selectedWallet)}
@@ -372,7 +372,6 @@ function WalletConnectContent({
 
             {isSelectedWalletConnected ? (
               <>
-                {/* Connected status */}
                 <div className="mt-6 flex justify-center">
                   <span className="inline-flex items-center gap-2 rounded-full border border-green-500/20 bg-green-500/10 px-3 py-1.5 text-xs font-medium text-green-600">
                     <CheckCircle2 size={15} />
@@ -380,7 +379,6 @@ function WalletConnectContent({
                   </span>
                 </div>
 
-                {/* Wallet address */}
                 <div className="mt-6 rounded-xl border border-border bg-muted/40 p-4 text-left">
                   <p className="text-xs font-medium text-muted-foreground">
                     WALLET ADDRESS
@@ -391,7 +389,6 @@ function WalletConnectContent({
                   </p>
                 </div>
 
-                {/* Network information */}
                 <div className="mt-3 grid grid-cols-2 gap-3">
                   <div className="rounded-xl border border-border bg-muted/40 p-4 text-left">
                     <p className="text-xs text-muted-foreground">
@@ -416,7 +413,6 @@ function WalletConnectContent({
                   </div>
                 </div>
 
-                {/* Security information */}
                 <div className="mt-5 flex gap-3 rounded-xl border border-border bg-muted/30 p-4 text-left">
                   <ShieldCheck
                     size={20}
@@ -436,7 +432,6 @@ function WalletConnectContent({
                   </div>
                 </div>
 
-                {/* Security demonstration button */}
                 <button
                   type="button"
                   onClick={() =>
@@ -451,7 +446,6 @@ function WalletConnectContent({
                   Verify Wallet
                 </button>
 
-                {/* Disconnect */}
                 <button
                   type="button"
                   onClick={handleDisconnect}
@@ -473,7 +467,6 @@ function WalletConnectContent({
               </>
             ) : (
               <>
-                {/* Different wallet warning */}
                 {anotherWalletIsConnected ? (
                   <div className="mt-5 rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 text-left">
                     <div className="flex items-center gap-2">
@@ -532,7 +525,6 @@ function WalletConnectContent({
                   </div>
                 )}
 
-                {/* Mobile wallet return message */}
                 {returnedFromWallet &&
                   !isConnected &&
                   !isConnecting && (
@@ -553,7 +545,6 @@ function WalletConnectContent({
                     </div>
                   )}
 
-                {/* Single Connect button */}
                 <button
                   type="button"
                   onClick={handleConnect}
@@ -601,7 +592,6 @@ function WalletConnectContent({
               </>
             )}
 
-            {/* Error message */}
             {error && (
               <div
                 role="alert"
@@ -611,7 +601,6 @@ function WalletConnectContent({
               </div>
             )}
 
-            {/* Back navigation */}
             <Link
               to="/hot-wallets"
               className="mt-6 inline-flex items-center gap-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
