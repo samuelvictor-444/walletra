@@ -79,7 +79,9 @@ export type HotWalletName =
   | "Exodus"
   | "Phantom"
   | "Atomic Wallet"
-  | "Guarda";
+  | "Guarda"
+  | "Ledger Live"
+  | "Electrum";
 
 interface DiscoveredProvider {
   provider: EthereumProvider;
@@ -248,7 +250,7 @@ export async function connectWallet(
   })) as string;
 
   return {
-    address: accounts[0],
+    address: accounts[0]!,
     chainId,
     walletName,
   };
@@ -278,7 +280,7 @@ export async function getConnectedWallet(
   })) as string;
 
   return {
-    address: accounts[0],
+    address: accounts[0]!,
     chainId,
     walletName,
   };

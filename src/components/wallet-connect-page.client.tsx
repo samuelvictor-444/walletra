@@ -37,6 +37,7 @@ const WALLET_ICON_MAP: Record<string, string> = {
   "Atomic Wallet": "atomic",
   Guarda: "guarda",
   Ledger: "ledger",
+  "Ledger Live": "ledger",
   Trezor: "trezor",
   BitBox: "bitbox",
   SafePal: "safepal",

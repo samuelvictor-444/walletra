@@ -11,8 +11,11 @@ const navLinks = [
   { label: "About", href: "#about" },
   { label: "Security", href: "#security" },
 ];
-
-export function WalletraHeader({ backTo }: { backTo?: "/" | "/connect" }) {
+export function WalletraHeader({
+  backTo,
+}: {
+  backTo?: "/" | "/connect" | "/hot-wallets";
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
   return (
     <header className="site-header">

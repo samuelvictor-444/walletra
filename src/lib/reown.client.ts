@@ -11,7 +11,8 @@ import {
   type AppKitNetwork,
 } from "@reown/appkit/networks";
 
-const projectId = import.meta.env.VITE_REOWN_PROJECT_ID;
+
+const projectId = import.meta.env["VITE_REOWN_PROJECT_ID"];
 
 if (!projectId) {
   throw new Error(
@@ -28,6 +29,7 @@ export const networks: [AppKitNetwork, ...AppKitNetwork[]] = [
   arbitrum,
 ];
 
+
 export const wagmiAdapter = new WagmiAdapter({
   projectId,
   networks,
@@ -37,7 +39,7 @@ export const wagmiAdapter = new WagmiAdapter({
 export const wagmiConfig = wagmiAdapter.wagmiConfig;
 
 const appUrl =
-  import.meta.env.VITE_APP_URL || "http://localhost:3000";
+  import.meta.env["VITE_APP_URL"] || "http://localhost:3000";
 
 export const appKit = createAppKit({
   adapters: [wagmiAdapter],

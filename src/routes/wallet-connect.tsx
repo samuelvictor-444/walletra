@@ -70,9 +70,9 @@ function WalletConnectRoute() {
 
 export const Route = createFileRoute("/wallet-connect")({
   validateSearch: (search: Record<string, unknown>) => ({
-    wallet: isHotWalletName(search.wallet)
-      ? search.wallet
-      : "MetaMask",
+   wallet: isHotWalletName(search["wallet"])
+  ? search["wallet"]
+  : "MetaMask",
   }),
 
   head: () => ({
