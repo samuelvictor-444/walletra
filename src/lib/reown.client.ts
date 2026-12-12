@@ -24,7 +24,6 @@ if (!projectId) {
   );
 }
 
-// EVM networks
 export const evmNetworks: [AppKitNetwork, ...AppKitNetwork[]] = [
   mainnet,
   sepolia,
@@ -34,7 +33,6 @@ export const evmNetworks: [AppKitNetwork, ...AppKitNetwork[]] = [
   arbitrum,
 ];
 
-// Solana + EVM networks
 export const networks: [AppKitNetwork, ...AppKitNetwork[]] = [
   ...evmNetworks,
   solana,
@@ -42,7 +40,6 @@ export const networks: [AppKitNetwork, ...AppKitNetwork[]] = [
   solanaDevnet,
 ];
 
-// EVM adapter
 export const wagmiAdapter = new WagmiAdapter({
   projectId,
   networks: evmNetworks,
@@ -51,17 +48,20 @@ export const wagmiAdapter = new WagmiAdapter({
 
 export const wagmiConfig = wagmiAdapter.wagmiConfig;
 
-// Solana adapter
 export const solanaAdapter = new SolanaAdapter();
 
 const appUrl =
   import.meta.env["VITE_APP_URL"] || "http://localhost:3000";
 
-// Initialise AppKit with both adapters
 export const appKit = createAppKit({
   adapters: [wagmiAdapter, solanaAdapter],
   projectId,
   networks,
+
+  // Promote Coinbase Wallet in the wallet selector.
+  featuredWalletIds: [
+    "fd20dc426fb37566d803205b19bbc1d4096b248ac04548e3cfb6b3a38bd033aa",
+  ],
 
   metadata: {
     name: "Walletra",
