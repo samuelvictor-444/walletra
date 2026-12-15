@@ -30,7 +30,6 @@ const SUPPORTED_HOT_WALLETS = [
   "Atomic Wallet",
   "Guarda",
   "Ledger Live",
-  "Electrum",
 ] as const satisfies readonly HotWalletName[];
 
 function isHotWalletName(

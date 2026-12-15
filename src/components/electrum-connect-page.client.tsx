@@ -1,0 +1,609 @@
+
+import { useCallback, useEffect, useState } from "react";
+
+import {
+  AlertCircle,
+  ArrowLeft,
+  CheckCircle2,
+  Copy,
+  LoaderCircle,
+  LockKeyhole,
+  ShieldCheck,
+  Unplug,
+} from "lucide-react";
+
+import { Link } from "@tanstack/react-router";
+
+import { WalletraHeader } from "@/components/walletra-header";
+import { WalletMark } from "@/components/wallet-mark";
+
+const BRIDGE_URL = "http://127.0.0.1:8765";
+const SESSION_KEY = "walletra_electrum_session";
+
+type ElectrumStatusResponse = {
+  success: boolean;
+  connected: boolean;
+  network: string;
+  version: string;
+  blockchainHeight: number;
+  serverHeight: number;
+  walletLoaded: boolean;
+  walletSynchronized: boolean;
+  walletUnlocked: boolean;
+};
+
+type ElectrumWalletResponse = {
+  success: boolean;
+  network: string;
+  addresses: string[];
+  addressCount: number;
+  balance: {
+    confirmed?: string | number;
+    unconfirmed?: string | number;
+    unmatured?: string | number;
+  };
+  synchronized: boolean;
+};
+
+type SessionResponse = {
+  success: boolean;
+  sessionToken: string;
+  expiresIn: number;
+};
+
+type ConnectedWallet = {
+  address: string;
+  addressCount: number;
+  balance: string;
+  synchronized: boolean;
+  network: string;
+  version: string;
+  blockchainHeight: number;
+  serverHeight: number;
+};
+
+async function bridgeRequest<T>(
+  endpoint: string,
+  token: string,
+  method: "GET" | "POST" | "DELETE" = "GET",
+  body?: unknown,
+): Promise<T> {
+  const response = await fetch(`${BRIDGE_URL}${endpoint}`, {
+    method,
+    headers: {
+      Authorization: `Bearer ${token}`,
+      ...(body ? { "Content-Type": "application/json" } : {}),
+    },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new Error(
+      data?.detail || "Unable to communicate with Electrum.",
+    );
+  }
+
+  if (!data?.success) {
+    throw new Error("The Electrum bridge returned an invalid response.");
+  }
+
+  return data as T;
+}
+
+async function getWalletInformation(
+  token: string,
+): Promise<ConnectedWallet> {
+  const [status, wallet] = await Promise.all([
+    bridgeRequest<ElectrumStatusResponse>(
+      "/api/electrum/status",
+      token,
+    ),
+    bridgeRequest<ElectrumWalletResponse>(
+      "/api/electrum/wallet",
+      token,
+    ),
+  ]);
+
+  if (!status.connected || !status.walletLoaded) {
+    throw new Error("Electrum wallet is no longer available.");
+  }
+
+  if (!wallet.addresses?.[0]) {
+    throw new Error("No receiving address was returned by Electrum.");
+  }
+
+  return {
+    address: wallet.addresses[0],
+    addressCount: wallet.addressCount,
+    balance: String(wallet.balance?.confirmed ?? "0"),
+    synchronized: wallet.synchronized,
+    network: status.network,
+    version: status.version,
+    blockchainHeight: status.blockchainHeight,
+    serverHeight: status.serverHeight,
+  };
+}
+
+export function ElectrumConnectPage() {
+  const [pairingToken, setPairingToken] = useState("");
+  const [sessionToken, setSessionToken] = useState("");
+
+  const [connectedWallet, setConnectedWallet] =
+    useState<ConnectedWallet | null>(null);
+
+  const [connecting, setConnecting] = useState(false);
+  const [restoring, setRestoring] = useState(true);
+  const [error, setError] = useState("");
+  const [copied, setCopied] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+
+  // --------------------------------------------------
+  // RESTORE PREVIOUS SESSION AFTER PAGE REFRESH
+  // --------------------------------------------------
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function restoreSession() {
+      try {
+        const savedToken = sessionStorage.getItem(SESSION_KEY);
+
+        if (!savedToken) {
+          return;
+        }
+
+        const wallet = await getWalletInformation(savedToken);
+
+        if (cancelled) return;
+
+        setSessionToken(savedToken);
+        setConnectedWallet(wallet);
+        setLastUpdated(new Date());
+      } catch {
+        if (!cancelled) {
+          sessionStorage.removeItem(SESSION_KEY);
+          setSessionToken("");
+          setConnectedWallet(null);
+        }
+      } finally {
+        if (!cancelled) {
+          setRestoring(false);
+        }
+      }
+    }
+
+    restoreSession();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // --------------------------------------------------
+  // CONNECT USING THE ORIGINAL PAIRING TOKEN
+  // --------------------------------------------------
+
+  async function handleConnect() {
+    if (!pairingToken.trim() || connecting) return;
+
+    setConnecting(true);
+    setError("");
+
+    try {
+      const result = await bridgeRequest<SessionResponse>(
+        "/api/electrum/session",
+        pairingToken.trim(),
+        "POST",
+        {
+          pairingToken: pairingToken.trim(),
+        },
+      );
+
+      if (!result.sessionToken) {
+        throw new Error("The bridge did not return a session token.");
+      }
+
+      // Verify the newly created session.
+      const wallet = await getWalletInformation(result.sessionToken);
+
+      // Save only the session token, never the original pairing token.
+      sessionStorage.setItem(SESSION_KEY, result.sessionToken);
+
+      setSessionToken(result.sessionToken);
+      setConnectedWallet(wallet);
+      setLastUpdated(new Date());
+
+      setPairingToken("");
+    } catch (err) {
+      setConnectedWallet(null);
+      setSessionToken("");
+
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to connect to Electrum.",
+      );
+    } finally {
+      setConnecting(false);
+    }
+  }
+
+  // --------------------------------------------------
+  // REFRESH WALLET INFORMATION
+  // --------------------------------------------------
+
+  const refreshWallet = useCallback(async () => {
+    if (!sessionToken) return;
+
+    try {
+      const wallet = await getWalletInformation(sessionToken);
+
+      setConnectedWallet(wallet);
+      setLastUpdated(new Date());
+      setError("");
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to refresh Electrum wallet.",
+      );
+    }
+  }, [sessionToken]);
+
+  useEffect(() => {
+    if (!sessionToken || !connectedWallet) return;
+
+    let refreshing = false;
+
+    async function refresh() {
+      if (refreshing) return;
+
+      refreshing = true;
+
+      try {
+        await refreshWallet();
+      } finally {
+        refreshing = false;
+      }
+    }
+
+    const interval = window.setInterval(refresh, 15000);
+
+    return () => {
+      window.clearInterval(interval);
+    };
+  }, [sessionToken, connectedWallet?.address, refreshWallet]);
+
+  // --------------------------------------------------
+  // DISCONNECT AND REVOKE SESSION
+  // --------------------------------------------------
+
+  async function handleDisconnect() {
+    const token = sessionToken;
+
+    setConnectedWallet(null);
+    setSessionToken("");
+    setPairingToken("");
+    setError("");
+    setCopied(false);
+    setLastUpdated(null);
+
+    sessionStorage.removeItem(SESSION_KEY);
+
+    if (token) {
+      try {
+        await bridgeRequest(
+          "/api/electrum/session",
+          token,
+          "DELETE",
+        );
+      } catch {
+        // The local session has already been cleared.
+        // It will also expire automatically.
+      }
+    }
+  }
+
+  // --------------------------------------------------
+  // COPY RECEIVING ADDRESS
+  // --------------------------------------------------
+
+  async function handleCopyAddress() {
+    if (!connectedWallet?.address) return;
+
+    try {
+      await navigator.clipboard.writeText(
+        connectedWallet.address,
+      );
+
+      setCopied(true);
+
+      window.setTimeout(() => {
+        setCopied(false);
+      }, 2000);
+    } catch {
+      setError("Unable to copy the receiving address.");
+    }
+  }
+
+  const isConnected = Boolean(connectedWallet);
+
+  // --------------------------------------------------
+  // PAGE
+  // --------------------------------------------------
+
+  return (
+    <div className="wallet-connect-page">
+      <WalletraHeader backTo="/hot-wallets" />
+
+      <main className="selection-main">
+        <div className="page-container">
+          <header className="page-intro">
+            <span className="section-eyebrow">
+              BITCOIN WALLET CONNECTION
+            </span>
+
+            <h1>Connect Electrum</h1>
+
+            <p>
+              Connect your local Electrum Bitcoin wallet to
+              Walletra using a secure, read-only connection.
+            </p>
+          </header>
+
+          <div className="wallet-connect-card mx-auto w-full max-w-lg rounded-2xl border border-border bg-card p-6 text-center shadow-sm">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-border bg-muted/50">
+              <WalletMark
+                wallet={{
+                  name: "Electrum",
+                  description: "Lightweight Bitcoin wallet.",
+                  icon: "electrum",
+                }}
+                size={36}
+              />
+            </div>
+
+            <h2 className="text-xl font-semibold">
+              Electrum Bitcoin Wallet
+            </h2>
+
+            <p className="mt-1 text-sm text-muted-foreground">
+              {restoring
+                ? "Checking your previous connection..."
+                : isConnected
+                  ? "Your Electrum wallet is connected."
+                  : "Connect to your running Electrum desktop wallet."}
+            </p>
+
+            {restoring ? (
+              <div className="flex justify-center py-10">
+                <LoaderCircle
+                  size={28}
+                  className="animate-spin text-primary"
+                />
+              </div>
+            ) : !isConnected ? (
+              <>
+                <div className="mt-6 rounded-xl border border-border bg-muted/30 p-4 text-left">
+                  <div className="flex items-center gap-2">
+                    <LockKeyhole
+                      size={18}
+                      className="text-primary"
+                    />
+
+                    <p className="text-sm font-medium">
+                      Bridge pairing token
+                    </p>
+                  </div>
+
+                  <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                    Start your Walletra Electrum Bridge and
+                    enter the temporary token displayed in
+                    its terminal.
+                  </p>
+
+                  <input
+                    type="password"
+                    autoComplete="off"
+                    spellCheck={false}
+                    value={pairingToken}
+                    onChange={(event) =>
+                      setPairingToken(event.target.value)
+                    }
+                    placeholder="Enter your pairing token"
+                    className="mt-4 w-full rounded-lg border border-border bg-background px-3 py-3 text-sm outline-none transition focus:border-primary"
+                  />
+                </div>
+
+                <div className="mt-4 flex gap-3 rounded-xl border border-border bg-muted/30 p-4 text-left">
+                  <ShieldCheck
+                    size={20}
+                    className="mt-0.5 shrink-0 text-primary"
+                  />
+
+                  <div>
+                    <p className="text-sm font-medium">
+                      Read-only connection
+                    </p>
+
+                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                      Walletra reads public wallet information.
+                      It does not request your Electrum password,
+                      recovery phrase or private keys.
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleConnect}
+                  disabled={!pairingToken.trim() || connecting}
+                  className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {connecting ? (
+                    <>
+                      <LoaderCircle
+                        size={18}
+                        className="animate-spin"
+                      />
+                      Connecting...
+                    </>
+                  ) : (
+                    <>
+                      <LockKeyhole size={18} />
+                      Connect Electrum
+                    </>
+                  )}
+                </button>
+              </>
+            ) : (
+              <>
+                <div className="mt-5 flex justify-center">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-green-500/20 bg-green-500/10 px-3 py-1.5 text-xs font-medium text-green-600">
+                    <CheckCircle2 size={15} />
+                    Connected successfully
+                  </span>
+                </div>
+
+                <div className="mt-6 rounded-xl border border-border bg-muted/40 p-4 text-left">
+                  <p className="text-xs font-medium text-muted-foreground">
+                    BITCOIN RECEIVING ADDRESS
+                  </p>
+
+                  <p className="mt-2 break-all font-mono text-sm leading-relaxed">
+                    {connectedWallet.address}
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={handleCopyAddress}
+                    className="mt-3 inline-flex items-center gap-2 text-xs font-medium text-primary"
+                  >
+                    <Copy size={14} />
+                    {copied ? "Copied" : "Copy address"}
+                  </button>
+                </div>
+
+                <div className="mt-3 grid grid-cols-2 gap-3">
+                  <div className="rounded-xl border border-border bg-muted/40 p-4 text-left">
+                    <p className="text-xs text-muted-foreground">
+                      NETWORK
+                    </p>
+
+                    <p className="mt-2 text-sm font-semibold">
+                      Bitcoin Mainnet
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-border bg-muted/40 p-4 text-left">
+                    <p className="text-xs text-muted-foreground">
+                      CONFIRMED BALANCE
+                    </p>
+
+                    <p className="mt-2 text-sm font-semibold">
+                      {connectedWallet.balance} BTC
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-3 grid grid-cols-2 gap-3">
+                  <div className="rounded-xl border border-border bg-muted/40 p-4 text-left">
+                    <p className="text-xs text-muted-foreground">
+                      RECEIVING ADDRESSES
+                    </p>
+
+                    <p className="mt-2 text-sm font-semibold">
+                      {connectedWallet.addressCount}
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-border bg-muted/40 p-4 text-left">
+                    <p className="text-xs text-muted-foreground">
+                      SYNCHRONIZATION
+                    </p>
+
+                    <p className="mt-2 text-sm font-semibold">
+                      {connectedWallet.synchronized
+                        ? "Synchronized"
+                        : "Syncing"}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-4 rounded-xl border border-border bg-muted/30 p-4 text-left">
+                  <p className="text-sm font-medium">
+                    Electrum connection information
+                  </p>
+
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Electrum version: {connectedWallet.version}
+                  </p>
+
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Blockchain height: {connectedWallet.blockchainHeight}
+                  </p>
+
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Server height: {connectedWallet.serverHeight}
+                  </p>
+
+                  {lastUpdated && (
+                    <p className="mt-2 text-xs text-muted-foreground">
+                      Last updated: {lastUpdated.toLocaleTimeString()}
+                    </p>
+                  )}
+                </div>
+
+                <div className="mt-4 flex gap-3 rounded-xl border border-green-500/20 bg-green-500/5 p-4 text-left">
+                  <ShieldCheck
+                    size={20}
+                    className="mt-0.5 shrink-0 text-green-600"
+                  />
+
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    Your wallet is connected through the local
+                    read-only bridge. Disconnecting Walletra will
+                    not close Electrum or unload your wallet.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleDisconnect}
+                  className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-border px-4 py-3 text-sm font-medium transition-colors hover:bg-muted"
+                >
+                  <Unplug size={17} />
+                  Disconnect Wallet
+                </button>
+              </>
+            )}
+
+            {error && (
+              <div
+                role="alert"
+                className="mt-4 flex gap-2 rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-left text-sm text-destructive"
+              >
+                <AlertCircle
+                  size={18}
+                  className="mt-0.5 shrink-0"
+                />
+
+                <span>{error}</span>
+              </div>
+            )}
+
+            <Link
+              to="/hot-wallets"
+              className="mt-6 inline-flex items-center gap-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <ArrowLeft size={15} />
+              Back to wallets
+            </Link>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}

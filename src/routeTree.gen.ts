@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ColdWalletsRouteImport } from './routes/cold-wallets'
 import { Route as ConnectRouteImport } from './routes/connect'
+import { Route as ElectrumConnectRouteImport } from './routes/electrum-connect'
 import { Route as HotWalletsRouteImport } from './routes/hot-wallets'
 import { Route as WalletConnectRouteImport } from './routes/wallet-connect'
 import { Route as WalletVerificationRouteImport } from './routes/wallet-verification'
@@ -30,6 +31,11 @@ const ColdWalletsRoute = ColdWalletsRouteImport.update({
 const ConnectRoute = ConnectRouteImport.update({
   id: '/connect',
   path: '/connect',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ElectrumConnectRoute = ElectrumConnectRouteImport.update({
+  id: '/electrum-connect',
+  path: '/electrum-connect',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HotWalletsRoute = HotWalletsRouteImport.update({
@@ -57,6 +63,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/cold-wallets': typeof ColdWalletsRoute
   '/connect': typeof ConnectRoute
+  '/electrum-connect': typeof ElectrumConnectRoute
   '/hot-wallets': typeof HotWalletsRoute
   '/wallet-connect': typeof WalletConnectRoute
   '/wallet-verification': typeof WalletVerificationRoute
@@ -66,6 +73,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/cold-wallets': typeof ColdWalletsRoute
   '/connect': typeof ConnectRoute
+  '/electrum-connect': typeof ElectrumConnectRoute
   '/hot-wallets': typeof HotWalletsRoute
   '/wallet-connect': typeof WalletConnectRoute
   '/wallet-verification': typeof WalletVerificationRoute
@@ -76,6 +84,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/cold-wallets': typeof ColdWalletsRoute
   '/connect': typeof ConnectRoute
+  '/electrum-connect': typeof ElectrumConnectRoute
   '/hot-wallets': typeof HotWalletsRoute
   '/wallet-connect': typeof WalletConnectRoute
   '/wallet-verification': typeof WalletVerificationRoute
@@ -87,6 +96,7 @@ export interface FileRouteTypes {
     | '/'
     | '/cold-wallets'
     | '/connect'
+    | '/electrum-connect'
     | '/hot-wallets'
     | '/wallet-connect'
     | '/wallet-verification'
@@ -96,6 +106,7 @@ export interface FileRouteTypes {
     | '/'
     | '/cold-wallets'
     | '/connect'
+    | '/electrum-connect'
     | '/hot-wallets'
     | '/wallet-connect'
     | '/wallet-verification'
@@ -105,6 +116,7 @@ export interface FileRouteTypes {
     | '/'
     | '/cold-wallets'
     | '/connect'
+    | '/electrum-connect'
     | '/hot-wallets'
     | '/wallet-connect'
     | '/wallet-verification'
@@ -115,6 +127,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ColdWalletsRoute: typeof ColdWalletsRoute
   ConnectRoute: typeof ConnectRoute
+  ElectrumConnectRoute: typeof ElectrumConnectRoute
   HotWalletsRoute: typeof HotWalletsRoute
   WalletConnectRoute: typeof WalletConnectRoute
   WalletVerificationRoute: typeof WalletVerificationRoute
@@ -142,6 +155,13 @@ declare module '@tanstack/react-router' {
       path: '/connect'
       fullPath: '/connect'
       preLoaderRoute: typeof ConnectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/electrum-connect': {
+      id: '/electrum-connect'
+      path: '/electrum-connect'
+      fullPath: '/electrum-connect'
+      preLoaderRoute: typeof ElectrumConnectRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/hot-wallets': {
@@ -179,6 +199,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ColdWalletsRoute: ColdWalletsRoute,
   ConnectRoute: ConnectRoute,
+  ElectrumConnectRoute: ElectrumConnectRoute,
   HotWalletsRoute: HotWalletsRoute,
   WalletConnectRoute: WalletConnectRoute,
   WalletVerificationRoute: WalletVerificationRoute,

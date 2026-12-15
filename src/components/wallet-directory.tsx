@@ -128,6 +128,32 @@ export function WalletDirectory({
                 </>
               );
 
+              // if (isHotWalletName(wallet.name)) {
+              //   return (
+              //     <Link
+              //       to="/wallet-connect"
+              //       search={{ wallet: wallet.name }}
+              //       className="wallet-card"
+              //       key={wallet.name}
+              //     >
+              //       {walletCard}
+              //     </Link>
+              //   );
+              // }
+
+
+              if (wallet.name === "Electrum") {
+                return (
+                  <Link
+                    to="/electrum-connect"
+                    className="wallet-card"
+                    key={wallet.name}
+                  >
+                    {walletCard}
+                  </Link>
+                );
+              }
+
               if (isHotWalletName(wallet.name)) {
                 return (
                   <Link

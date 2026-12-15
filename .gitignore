@@ -36,3 +36,17 @@ dist-ssr
 .output/
 .vercel/
 dist/
+
+# Python / Electrum Bridge
+.venv/
+__pycache__/
+*.py[cod]
+*.spec
+
+# Electrum Bridge build artifacts
+electrum-bridge/build/
+electrum-bridge/dist/
+electrum-bridge/installer-output/
+electrum-bridge/.env
+electrum-bridge/.venv/
+electrum-bridge/__pycache__/
