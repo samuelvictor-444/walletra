@@ -6,8 +6,11 @@ import {
   ArrowLeft,
   CheckCircle2,
   Copy,
+  Download,
+  ExternalLink,
   LoaderCircle,
   LockKeyhole,
+  MonitorDown,
   ShieldCheck,
   Unplug,
 } from "lucide-react";
@@ -19,6 +22,8 @@ import { WalletMark } from "@/components/wallet-mark";
 
 const BRIDGE_URL = "http://127.0.0.1:8765";
 const SESSION_KEY = "walletra_electrum_session";
+const BRIDGE_RELEASE_URL =
+  "https://github.com/samuelvictor-444/walletra/releases";
 
 type ElectrumStatusResponse = {
   success: boolean;
@@ -139,10 +144,6 @@ export function ElectrumConnectPage() {
   const [copied, setCopied] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
-  // --------------------------------------------------
-  // RESTORE PREVIOUS SESSION AFTER PAGE REFRESH
-  // --------------------------------------------------
-
   useEffect(() => {
     let cancelled = false;
 
@@ -150,9 +151,7 @@ export function ElectrumConnectPage() {
       try {
         const savedToken = sessionStorage.getItem(SESSION_KEY);
 
-        if (!savedToken) {
-          return;
-        }
+        if (!savedToken) return;
 
         const wallet = await getWalletInformation(savedToken);
 
@@ -181,10 +180,6 @@ export function ElectrumConnectPage() {
     };
   }, []);
 
-  // --------------------------------------------------
-  // CONNECT USING THE ORIGINAL PAIRING TOKEN
-  // --------------------------------------------------
-
   async function handleConnect() {
     if (!pairingToken.trim() || connecting) return;
 
@@ -205,16 +200,13 @@ export function ElectrumConnectPage() {
         throw new Error("The bridge did not return a session token.");
       }
 
-      // Verify the newly created session.
       const wallet = await getWalletInformation(result.sessionToken);
 
-      // Save only the session token, never the original pairing token.
       sessionStorage.setItem(SESSION_KEY, result.sessionToken);
 
       setSessionToken(result.sessionToken);
       setConnectedWallet(wallet);
       setLastUpdated(new Date());
-
       setPairingToken("");
     } catch (err) {
       setConnectedWallet(null);
@@ -229,10 +221,6 @@ export function ElectrumConnectPage() {
       setConnecting(false);
     }
   }
-
-  // --------------------------------------------------
-  // REFRESH WALLET INFORMATION
-  // --------------------------------------------------
 
   const refreshWallet = useCallback(async () => {
     if (!sessionToken) return;
@@ -271,14 +259,8 @@ export function ElectrumConnectPage() {
 
     const interval = window.setInterval(refresh, 15000);
 
-    return () => {
-      window.clearInterval(interval);
-    };
+    return () => window.clearInterval(interval);
   }, [sessionToken, connectedWallet?.address, refreshWallet]);
-
-  // --------------------------------------------------
-  // DISCONNECT AND REVOKE SESSION
-  // --------------------------------------------------
 
   async function handleDisconnect() {
     const token = sessionToken;
@@ -301,14 +283,9 @@ export function ElectrumConnectPage() {
         );
       } catch {
         // The local session has already been cleared.
-        // It will also expire automatically.
       }
     }
   }
-
-  // --------------------------------------------------
-  // COPY RECEIVING ADDRESS
-  // --------------------------------------------------
 
   async function handleCopyAddress() {
     if (!connectedWallet?.address) return;
@@ -320,19 +297,13 @@ export function ElectrumConnectPage() {
 
       setCopied(true);
 
-      window.setTimeout(() => {
-        setCopied(false);
-      }, 2000);
+      window.setTimeout(() => setCopied(false), 2000);
     } catch {
       setError("Unable to copy the receiving address.");
     }
   }
 
   const isConnected = Boolean(connectedWallet);
-
-  // --------------------------------------------------
-  // PAGE
-  // --------------------------------------------------
 
   return (
     <div className="wallet-connect-page">
@@ -386,12 +357,77 @@ export function ElectrumConnectPage() {
               </div>
             ) : !isConnected ? (
               <>
+                {/* WINDOWS BRIDGE DOWNLOAD */}
                 <div className="mt-6 rounded-xl border border-border bg-muted/30 p-4 text-left">
+                  <div className="flex items-start gap-3">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <MonitorDown size={23} />
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-sm font-semibold">
+                          Walletra Bridge
+                        </h3>
+
+                        <span className="rounded-full border border-border px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
+                          v3.1.0
+                        </span>
+                      </div>
+
+                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                        Install the Windows desktop bridge to securely
+                        connect your local Electrum Bitcoin wallet.
+                      </p>
+                    </div>
+                  </div>
+
+                  <a
+                    href={BRIDGE_RELEASE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
+                  >
+                    <Download size={17} />
+                    Download for Windows
+                    <ExternalLink size={14} />
+                  </a>
+
+                  <p className="mt-2 text-center text-[11px] text-muted-foreground">
+                    Windows desktop · Electrum 4.8.4 compatible
+                  </p>
+                </div>
+
+                {/* INSTALLATION INSTRUCTIONS */}
+                <div className="mt-4 rounded-xl border border-border p-4 text-left">
+                  <h3 className="text-sm font-semibold">
+                    How to get started
+                  </h3>
+
+                  <div className="mt-3 space-y-3">
+                    {[
+                      "Download and install Walletra Bridge on your Windows computer.",
+                      "Open Walletra Bridge and make sure it is running.",
+                      "Copy the pairing token displayed in the application.",
+                      "Enter the token below to connect your wallet.",
+                    ].map((step, index) => (
+                      <div key={step} className="flex gap-3">
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+                          {index + 1}
+                        </span>
+
+                        <p className="pt-0.5 text-xs leading-relaxed text-muted-foreground">
+                          {step}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* PAIRING TOKEN */}
+                <div className="mt-4 rounded-xl border border-border bg-muted/30 p-4 text-left">
                   <div className="flex items-center gap-2">
-                    <LockKeyhole
-                      size={18}
-                      className="text-primary"
-                    />
+                    <LockKeyhole size={18} className="text-primary" />
 
                     <p className="text-sm font-medium">
                       Bridge pairing token
@@ -399,9 +435,8 @@ export function ElectrumConnectPage() {
                   </div>
 
                   <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                    Start your Walletra Electrum Bridge and
-                    enter the temporary token displayed in
-                    its terminal.
+                    Already installed Walletra Bridge? Open the
+                    application and enter its temporary pairing token.
                   </p>
 
                   <input
@@ -429,8 +464,7 @@ export function ElectrumConnectPage() {
                     </p>
 
                     <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                      Walletra reads public wallet information.
-                      It does not request your Electrum password,
+                      Walletra does not request your Electrum password,
                       recovery phrase or private keys.
                     </p>
                   </div>
