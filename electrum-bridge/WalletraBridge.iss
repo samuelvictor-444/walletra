@@ -1,6 +1,6 @@
 
 #define MyAppName "Walletra Bridge"
-#define MyAppVersion "3.0.0"
+#define MyAppVersion "3.1.0"
 #define MyAppPublisher "Walletra"
 #define MyAppExeName "WalletraBridge.exe"
 

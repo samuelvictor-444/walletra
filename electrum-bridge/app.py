@@ -1,41 +1,83 @@
-
 import hashlib
 import json
 import os
 import secrets
+import shutil
 import subprocess
 import time
+
 from typing import Any
 from urllib.parse import urlsplit
 
 import uvicorn
+
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from pydantic import BaseModel, Field
 
+from pydantic import BaseModel, Field
 
 # ==================================================
 # CONFIGURATION
 # ==================================================
 
-ELECTRUM_CLI = os.getenv(
-    "ELECTRUM_CLI_PATH",
-    r"C:\Program Files\Electrum\electrum-4.8.4-debug.exe",
-)
+APP_VERSION = "3.1.0"
 
-# Never expose this bridge on a public network.
 BRIDGE_HOST = "127.0.0.1"
 BRIDGE_PORT = 8765
 
 SESSION_DURATION = 12 * 60 * 60
-APP_VERSION = "3.0.0"
 
-# A new pairing token is generated every time the bridge starts.
+# ==================================================
+# ELECTRUM EXECUTABLE DETECTION
+# ==================================================
+
+
+def find_electrum_cli() -> str:
+
+    configured_path = os.getenv("ELECTRUM_CLI_PATH")
+
+    candidates = []
+
+    if configured_path:
+        candidates.append(os.path.expandvars(configured_path.strip().strip('"')))
+
+    candidates.extend(
+        [
+            r"C:\Program Files\Electrum\electrum-4.8.4-debug.exe",
+            r"C:\Program Files\Electrum\electrum-4.8.4.exe",
+            r"C:\Program Files\Electrum\electrum.exe",
+            r"C:\Program Files (x86)\Electrum\electrum.exe",
+        ]
+    )
+
+    path_candidate = shutil.which("electrum")
+
+    if path_candidate:
+        candidates.append(path_candidate)
+
+    for candidate in candidates:
+
+        if candidate and os.path.isfile(candidate):
+            return os.path.abspath(candidate)
+
+    return ""
+
+
+ELECTRUM_CLI = find_electrum_cli()
+
+
+# ==================================================
+# PAIRING TOKEN
+# ==================================================
+
 PAIRING_TOKEN = secrets.token_urlsafe(32)
 
-# Development defaults. Set WALLETRA_ALLOWED_ORIGINS on production
-# computers to the exact production website origin(s).
+
+# ==================================================
+# ALLOWED WEBSITE ORIGINS
+# ==================================================
+
 DEFAULT_ORIGINS = (
     "http://localhost:3000,"
     "http://127.0.0.1:3000,"
@@ -56,12 +98,12 @@ ALLOWED_ORIGINS = [
 
 
 def validate_allowed_origins() -> None:
+
     if not ALLOWED_ORIGINS:
-        raise RuntimeError(
-            "WALLETRA_ALLOWED_ORIGINS must contain at least one origin."
-        )
+        raise RuntimeError("WALLETRA_ALLOWED_ORIGINS must contain at least one origin.")
 
     for origin in ALLOWED_ORIGINS:
+
         parsed = urlsplit(origin)
 
         if (
@@ -72,9 +114,7 @@ def validate_allowed_origins() -> None:
             or parsed.query
             or parsed.fragment
         ):
-            raise RuntimeError(
-                f"Invalid allowed origin configuration: {origin}"
-            )
+            raise RuntimeError(f"Invalid allowed origin configuration: {origin}")
 
 
 validate_allowed_origins()
@@ -84,17 +124,16 @@ validate_allowed_origins()
 # SESSION STORAGE
 # ==================================================
 
-# Session tokens are stored as SHA-256 hashes, not plaintext.
-# Sessions are invalidated when the bridge process stops.
-
 SESSIONS: dict[str, dict[str, Any]] = {}
 
 
 def hash_token(token: str) -> str:
+
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
 def remove_expired_sessions() -> None:
+
     now = time.time()
 
     expired = [
@@ -108,9 +147,11 @@ def remove_expired_sessions() -> None:
 
 
 def create_session() -> dict[str, Any]:
+
     remove_expired_sessions()
 
     session_token = secrets.token_urlsafe(48)
+
     token_hash = hash_token(session_token)
 
     expires_at = time.time() + SESSION_DURATION
@@ -138,6 +179,7 @@ app = FastAPI(
     openapi_url=None,
 )
 
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
@@ -147,6 +189,7 @@ app.add_middleware(
     max_age=600,
 )
 
+
 bearer_scheme = HTTPBearer(auto_error=False)
 
 
@@ -154,7 +197,9 @@ bearer_scheme = HTTPBearer(auto_error=False)
 # REQUEST MODELS
 # ==================================================
 
+
 class CreateSessionRequest(BaseModel):
+
     model_config = {"extra": "forbid"}
 
     pairingToken: str = Field(
@@ -167,11 +212,10 @@ class CreateSessionRequest(BaseModel):
 # AUTHENTICATION
 # ==================================================
 
+
 def require_bridge_access(
     request: Request,
-    credentials: HTTPAuthorizationCredentials | None = Depends(
-        bearer_scheme
-    ),
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
 ) -> dict[str, str]:
 
     if credentials is None:
@@ -188,13 +232,16 @@ def require_bridge_access(
             detail="Invalid bridge credentials.",
         )
 
-    # Keep compatibility with the original pairing-token flow.
-    if secrets.compare_digest(supplied_token, PAIRING_TOKEN):
+    if secrets.compare_digest(
+        supplied_token,
+        PAIRING_TOKEN,
+    ):
         return {"type": "pairing"}
 
     remove_expired_sessions()
 
     token_hash = hash_token(supplied_token)
+
     session = SESSIONS.get(token_hash)
 
     if session is None:
@@ -204,6 +251,7 @@ def require_bridge_access(
         )
 
     if session["expires_at"] <= time.time():
+
         SESSIONS.pop(token_hash, None)
 
         raise HTTPException(
@@ -221,43 +269,66 @@ def require_bridge_access(
 # ELECTRUM COMMAND EXECUTION
 # ==================================================
 
+
 def run_electrum(*arguments: str) -> Any:
 
-    if not os.path.isfile(ELECTRUM_CLI):
+    if not ELECTRUM_CLI or not os.path.isfile(ELECTRUM_CLI):
+
         raise HTTPException(
             status_code=503,
-            detail="Electrum executable was not found.",
+            detail=(
+                "Electrum executable was not found. "
+                "Set ELECTRUM_CLI_PATH to its installed location."
+            ),
         )
 
     try:
+
         result = subprocess.run(
             [ELECTRUM_CLI, *arguments],
             capture_output=True,
             text=True,
-            timeout=20,
+            timeout=30,
             shell=False,
             check=False,
+            encoding="utf-8",
+            errors="replace",
+            creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
         )
 
     except subprocess.TimeoutExpired:
+
         raise HTTPException(
             status_code=504,
-            detail="Electrum command timed out.",
+            detail="Electrum command timed out after 30 seconds.",
         )
 
-    except OSError:
+    except OSError as exc:
+
         raise HTTPException(
             status_code=503,
-            detail="Could not execute Electrum.",
+            detail=f"Could not execute Electrum: {str(exc)[:300]}",
         )
 
     if result.returncode != 0:
+
+        error = (
+            result.stderr or result.stdout or "Electrum returned an unknown error."
+        ).strip()
+
+        # Record the real error locally for troubleshooting.
+        print(
+            "\n[WALLETRA ELECTRUM ERROR]"
+            f"\nExecutable: {ELECTRUM_CLI}"
+            f"\nArguments: {arguments}"
+            f"\nExit code: {result.returncode}"
+            f"\nError: {error[:1000]}\n",
+            flush=True,
+        )
+
         raise HTTPException(
             status_code=503,
-            detail=(
-                "Electrum command failed. Check that its daemon "
-                "is running and the wallet is loaded."
-            ),
+            detail=f"Electrum command failed: {error[:500]}",
         )
 
     output = result.stdout.strip()
@@ -266,9 +337,11 @@ def run_electrum(*arguments: str) -> Any:
         return None
 
     try:
+
         return json.loads(output)
 
     except json.JSONDecodeError:
+
         raise HTTPException(
             status_code=502,
             detail="Electrum returned an unexpected response.",
@@ -279,28 +352,31 @@ def run_electrum(*arguments: str) -> Any:
 # WALLET HELPERS
 # ==================================================
 
+
 def get_loaded_wallet() -> dict[str, Any]:
 
     wallets = run_electrum("list_wallets")
 
     if not isinstance(wallets, list) or not wallets:
+
         raise HTTPException(
             status_code=409,
             detail="No Electrum wallet is currently loaded.",
         )
 
     if len(wallets) > 1:
+
         raise HTTPException(
             status_code=409,
             detail=(
-                "Multiple wallets are loaded. "
-                "Close extra wallets before connecting."
+                "Multiple wallets are loaded. " "Close extra wallets before connecting."
             ),
         )
 
     wallet = wallets[0]
 
     if not isinstance(wallet, dict) or not wallet.get("path"):
+
         raise HTTPException(
             status_code=502,
             detail="Could not identify the loaded wallet.",
@@ -325,6 +401,7 @@ def run_wallet_command(
 # HEALTH CHECK
 # ==================================================
 
+
 @app.get("/health")
 def health():
 
@@ -332,12 +409,58 @@ def health():
         "success": True,
         "service": "Walletra Electrum Bridge",
         "version": APP_VERSION,
+        "electrumDetected": bool(ELECTRUM_CLI),
+    }
+
+
+# ==================================================
+# ELECTRUM DIAGNOSTICS
+# ==================================================
+
+
+@app.get("/api/electrum/diagnostics")
+def electrum_diagnostics(
+    _: dict[str, str] = Depends(require_bridge_access),
+):
+
+    info = run_electrum("getinfo")
+
+    wallets = run_electrum("list_wallets")
+
+    if not isinstance(info, dict):
+        raise HTTPException(
+            status_code=502,
+            detail="Invalid Electrum status response.",
+        )
+
+    if not isinstance(wallets, list):
+        raise HTTPException(
+            status_code=502,
+            detail="Invalid Electrum wallet response.",
+        )
+
+    return {
+        "success": True,
+        "electrumExecutableDetected": bool(ELECTRUM_CLI),
+        "electrumVersion": info.get("version"),
+        "network": info.get("network"),
+        "connected": bool(info.get("connected")),
+        "walletCount": len(wallets),
+        "wallets": [
+            {
+                "synchronized": wallet.get("synchronized", False),
+                "unlocked": wallet.get("unlocked", False),
+            }
+            for wallet in wallets
+            if isinstance(wallet, dict)
+        ],
     }
 
 
 # ==================================================
 # CREATE SESSION
 # ==================================================
+
 
 @app.post("/api/electrum/session")
 def create_bridge_session(
@@ -350,6 +473,7 @@ def create_bridge_session(
         supplied_token,
         PAIRING_TOKEN,
     ):
+
         raise HTTPException(
             status_code=401,
             detail="Invalid pairing token.",
@@ -358,6 +482,7 @@ def create_bridge_session(
     info = run_electrum("getinfo")
 
     if not isinstance(info, dict) or not info.get("connected"):
+
         raise HTTPException(
             status_code=503,
             detail="Electrum is not connected to the Bitcoin network.",
@@ -366,6 +491,7 @@ def create_bridge_session(
     wallet = get_loaded_wallet()
 
     if not wallet.get("synchronized", False):
+
         raise HTTPException(
             status_code=409,
             detail="Electrum wallet is not synchronized.",
@@ -384,12 +510,14 @@ def create_bridge_session(
 # REVOKE SESSION
 # ==================================================
 
+
 @app.delete("/api/electrum/session")
 def revoke_bridge_session(
     access: dict[str, str] = Depends(require_bridge_access),
 ):
 
     if access["type"] != "session":
+
         raise HTTPException(
             status_code=403,
             detail="A bridge session is required to revoke access.",
@@ -407,15 +535,18 @@ def revoke_bridge_session(
 # ELECTRUM STATUS
 # ==================================================
 
+
 @app.get("/api/electrum/status")
 def electrum_status(
     _: dict[str, str] = Depends(require_bridge_access),
 ):
 
     info = run_electrum("getinfo")
+
     wallet = get_loaded_wallet()
 
     if not isinstance(info, dict):
+
         raise HTTPException(
             status_code=502,
             detail="Invalid Electrum status response.",
@@ -438,6 +569,7 @@ def electrum_status(
 # ELECTRUM WALLET INFORMATION
 # ==================================================
 
+
 @app.get("/api/electrum/wallet")
 def electrum_wallet(
     _: dict[str, str] = Depends(require_bridge_access),
@@ -457,12 +589,14 @@ def electrum_wallet(
     )
 
     if not isinstance(addresses, list):
+
         raise HTTPException(
             status_code=502,
             detail="Invalid receiving-address response.",
         )
 
     if not isinstance(balance, dict):
+
         raise HTTPException(
             status_code=502,
             detail="Invalid wallet balance response.",
@@ -491,7 +625,12 @@ if __name__ == "__main__":
     print(f"Address: http://{BRIDGE_HOST}:{BRIDGE_PORT}")
     print(f"Version: {APP_VERSION}")
 
+    print("\nElectrum executable:")
+
+    print(ELECTRUM_CLI if ELECTRUM_CLI else "NOT FOUND")
+
     print("\nAllowed website origins:")
+
     for origin in ALLOWED_ORIGINS:
         print(f"  - {origin}")
 
@@ -511,5 +650,6 @@ if __name__ == "__main__":
         host=BRIDGE_HOST,
         port=BRIDGE_PORT,
         log_level="warning",
+        log_config=None,
         access_log=False,
     )
