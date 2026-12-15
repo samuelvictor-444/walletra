@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   Copy,
   Download,
-  ExternalLink,
   LoaderCircle,
   LockKeyhole,
   MonitorDown,
@@ -22,8 +21,9 @@ import { WalletMark } from "@/components/wallet-mark";
 
 const BRIDGE_URL = "http://127.0.0.1:8765";
 const SESSION_KEY = "walletra_electrum_session";
-const BRIDGE_RELEASE_URL =
-  "https://github.com/samuelvictor-444/walletra/releases";
+
+const BRIDGE_DOWNLOAD_URL =
+  "https://github.com/samuelvictor-444/walletra/releases/download/v3.1.0/Walletra-Bridge-Setup.exe";
 
 type ElectrumStatusResponse = {
   success: boolean;
@@ -383,14 +383,12 @@ export function ElectrumConnectPage() {
                   </div>
 
                   <a
-                    href={BRIDGE_RELEASE_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href={BRIDGE_DOWNLOAD_URL}
+                    download="Walletra-Bridge-Setup.exe"
                     className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
                   >
                     <Download size={17} />
                     Download for Windows
-                    <ExternalLink size={14} />
                   </a>
 
                   <p className="mt-2 text-center text-[11px] text-muted-foreground">
