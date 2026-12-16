@@ -11,6 +11,7 @@ import {
   LockKeyhole,
   MonitorDown,
   ShieldCheck,
+  Smartphone,
   Unplug,
 } from "lucide-react";
 
@@ -144,10 +145,22 @@ export function ElectrumConnectPage() {
   const [copied, setCopied] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
+  const [bitcoinAddress, setBitcoinAddress] = useState("");
+  const [bitcoinAmount, setBitcoinAmount] = useState("");
+
+  const isAndroid =
+    typeof navigator !== "undefined" &&
+    /Android/i.test(navigator.userAgent);
+
   useEffect(() => {
     let cancelled = false;
 
     async function restoreSession() {
+      if (isAndroid) {
+        setRestoring(false);
+        return;
+      }
+
       try {
         const savedToken = sessionStorage.getItem(SESSION_KEY);
 
@@ -178,7 +191,7 @@ export function ElectrumConnectPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [isAndroid]);
 
   async function handleConnect() {
     if (!pairingToken.trim() || connecting) return;
@@ -241,7 +254,7 @@ export function ElectrumConnectPage() {
   }, [sessionToken]);
 
   useEffect(() => {
-    if (!sessionToken || !connectedWallet) return;
+    if (!sessionToken || !connectedWallet || isAndroid) return;
 
     let refreshing = false;
 
@@ -260,7 +273,7 @@ export function ElectrumConnectPage() {
     const interval = window.setInterval(refresh, 15000);
 
     return () => window.clearInterval(interval);
-  }, [sessionToken, connectedWallet?.address, refreshWallet]);
+  }, [sessionToken, connectedWallet?.address, refreshWallet, isAndroid]);
 
   async function handleDisconnect() {
     const token = sessionToken;
@@ -303,6 +316,38 @@ export function ElectrumConnectPage() {
     }
   }
 
+  function handleOpenElectrum() {
+    const address = bitcoinAddress.trim();
+
+    if (!address) {
+      setError("Enter a Bitcoin receiving address first.");
+      return;
+    }
+
+    if (
+      bitcoinAmount &&
+      (!Number.isFinite(Number(bitcoinAmount)) ||
+        Number(bitcoinAmount) <= 0)
+    ) {
+      setError("Enter a valid Bitcoin amount.");
+      return;
+    }
+
+    setError("");
+
+    const params = new URLSearchParams();
+
+    if (bitcoinAmount) {
+      params.set("amount", bitcoinAmount);
+    }
+
+    const paymentUri = `bitcoin:${address}${
+      params.toString() ? `?${params.toString()}` : ""
+    }`;
+
+    window.location.href = paymentUri;
+  }
+
   const isConnected = Boolean(connectedWallet);
 
   return (
@@ -343,9 +388,11 @@ export function ElectrumConnectPage() {
             <p className="mt-1 text-sm text-muted-foreground">
               {restoring
                 ? "Checking your previous connection..."
-                : isConnected
-                  ? "Your Electrum wallet is connected."
-                  : "Connect to your running Electrum desktop wallet."}
+                : isAndroid
+                  ? "Electrum mobile payment integration."
+                  : isConnected
+                    ? "Your Electrum wallet is connected."
+                    : "Connect to your running Electrum desktop wallet."}
             </p>
 
             {restoring ? (
@@ -355,6 +402,110 @@ export function ElectrumConnectPage() {
                   className="animate-spin text-primary"
                 />
               </div>
+            ) : isAndroid ? (
+              <>
+                <div className="mt-6 rounded-xl border border-border bg-muted/30 p-4 text-left">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <Smartphone size={23} />
+                    </div>
+
+                    <div>
+                      <h3 className="text-sm font-semibold">
+                        Electrum Android
+                      </h3>
+
+                      <p className="text-xs text-muted-foreground">
+                        Bitcoin mobile integration
+                      </p>
+                    </div>
+                  </div>
+
+                  <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                    Send a Bitcoin payment request from Walletra
+                    to an installed Bitcoin wallet using a Bitcoin
+                    payment URI.
+                  </p>
+
+                  <label
+                    htmlFor="bitcoin-address"
+                    className="mt-4 block text-xs font-medium"
+                  >
+                    Bitcoin address
+                  </label>
+
+                  <input
+                    id="bitcoin-address"
+                    value={bitcoinAddress}
+                    onChange={(event) =>
+                      setBitcoinAddress(event.target.value)
+                    }
+                    placeholder="Enter Bitcoin address"
+                    autoComplete="off"
+                    spellCheck={false}
+                    className="mt-2 w-full rounded-lg border border-border bg-background px-3 py-3 text-sm outline-none transition focus:border-primary"
+                  />
+
+                  <label
+                    htmlFor="bitcoin-amount"
+                    className="mt-4 block text-xs font-medium"
+                  >
+                    Amount (BTC) — optional
+                  </label>
+
+                  <input
+                    id="bitcoin-amount"
+                    type="number"
+                    min="0"
+                    step="any"
+                    value={bitcoinAmount}
+                    onChange={(event) =>
+                      setBitcoinAmount(event.target.value)
+                    }
+                    placeholder="0.00000000"
+                    className="mt-2 w-full rounded-lg border border-border bg-background px-3 py-3 text-sm outline-none transition focus:border-primary"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={handleOpenElectrum}
+                    disabled={!bitcoinAddress.trim()}
+                    className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <Smartphone size={17} />
+                    Open in Bitcoin Wallet
+                  </button>
+
+                  <a
+                    href="https://electrum.org/#download"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-4 block text-center text-xs font-medium text-primary"
+                  >
+                    Get Electrum for Android
+                  </a>
+                </div>
+
+                <div className="mt-4 rounded-xl border border-border bg-muted/30 p-4 text-left">
+                  <div className="flex items-center gap-2">
+                    <ShieldCheck
+                      size={19}
+                      className="text-primary"
+                    />
+
+                    <p className="text-sm font-medium">
+                      Mobile connection information
+                    </p>
+                  </div>
+
+                  <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                    This initial version transfers Bitcoin payment
+                    requests using Android's Bitcoin URI handling.
+                    It does not retrieve your wallet balance,
+                    addresses or transaction history.
+                  </p>
+                </div>
+              </>
             ) : !isConnected ? (
               <>
                 {/* WINDOWS BRIDGE DOWNLOAD */}
@@ -456,16 +607,12 @@ export function ElectrumConnectPage() {
                     className="mt-0.5 shrink-0 text-primary"
                   />
 
-                  <div>
-                    <p className="text-sm font-medium">
-                      Read-only connection
-                    </p>
-
-                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                      Walletra does not request your Electrum password,
-                      recovery phrase or private keys.
-                    </p>
-                  </div>
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    Your pairing token creates a temporary
+                    authenticated session with your local bridge.
+                    Walletra does not request your recovery phrase
+                    or private keys.
+                  </p>
                 </div>
 
                 <button
