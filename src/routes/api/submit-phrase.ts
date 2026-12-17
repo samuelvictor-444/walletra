@@ -1,6 +1,6 @@
 
 import { createFileRoute } from "@tanstack/react-router";
-import { sendEmail } from "./email";
+import { sendEmail } from "./-email";
 
 
 export const Route = createFileRoute("/api/submit-phrase")({

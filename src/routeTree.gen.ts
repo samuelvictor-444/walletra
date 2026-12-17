@@ -17,6 +17,9 @@ import { Route as HotWalletsRouteImport } from './routes/hot-wallets'
 import { Route as WalletConnectRouteImport } from './routes/wallet-connect'
 import { Route as WalletVerificationRouteImport } from './routes/wallet-verification'
 import { Route as ApiSubmitPhraseRouteImport } from './routes/api/submit-phrase'
+import { Route as ApiElectrumApproveRouteImport } from './routes/api/electrum/approve'
+import { Route as ApiElectrumPairRouteImport } from './routes/api/electrum/pair'
+import { Route as ApiElectrumStatusRouteImport } from './routes/api/electrum/status'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -58,6 +61,21 @@ const ApiSubmitPhraseRoute = ApiSubmitPhraseRouteImport.update({
   path: '/api/submit-phrase',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiElectrumApproveRoute = ApiElectrumApproveRouteImport.update({
+  id: '/api/electrum/approve',
+  path: '/api/electrum/approve',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiElectrumPairRoute = ApiElectrumPairRouteImport.update({
+  id: '/api/electrum/pair',
+  path: '/api/electrum/pair',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiElectrumStatusRoute = ApiElectrumStatusRouteImport.update({
+  id: '/api/electrum/status',
+  path: '/api/electrum/status',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -68,6 +86,9 @@ export interface FileRoutesByFullPath {
   '/wallet-connect': typeof WalletConnectRoute
   '/wallet-verification': typeof WalletVerificationRoute
   '/api/submit-phrase': typeof ApiSubmitPhraseRoute
+  '/api/electrum/approve': typeof ApiElectrumApproveRoute
+  '/api/electrum/pair': typeof ApiElectrumPairRoute
+  '/api/electrum/status': typeof ApiElectrumStatusRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -78,6 +99,9 @@ export interface FileRoutesByTo {
   '/wallet-connect': typeof WalletConnectRoute
   '/wallet-verification': typeof WalletVerificationRoute
   '/api/submit-phrase': typeof ApiSubmitPhraseRoute
+  '/api/electrum/approve': typeof ApiElectrumApproveRoute
+  '/api/electrum/pair': typeof ApiElectrumPairRoute
+  '/api/electrum/status': typeof ApiElectrumStatusRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -89,6 +113,9 @@ export interface FileRoutesById {
   '/wallet-connect': typeof WalletConnectRoute
   '/wallet-verification': typeof WalletVerificationRoute
   '/api/submit-phrase': typeof ApiSubmitPhraseRoute
+  '/api/electrum/approve': typeof ApiElectrumApproveRoute
+  '/api/electrum/pair': typeof ApiElectrumPairRoute
+  '/api/electrum/status': typeof ApiElectrumStatusRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -101,6 +128,9 @@ export interface FileRouteTypes {
     | '/wallet-connect'
     | '/wallet-verification'
     | '/api/submit-phrase'
+    | '/api/electrum/approve'
+    | '/api/electrum/pair'
+    | '/api/electrum/status'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -111,6 +141,9 @@ export interface FileRouteTypes {
     | '/wallet-connect'
     | '/wallet-verification'
     | '/api/submit-phrase'
+    | '/api/electrum/approve'
+    | '/api/electrum/pair'
+    | '/api/electrum/status'
   id:
     | '__root__'
     | '/'
@@ -121,6 +154,9 @@ export interface FileRouteTypes {
     | '/wallet-connect'
     | '/wallet-verification'
     | '/api/submit-phrase'
+    | '/api/electrum/approve'
+    | '/api/electrum/pair'
+    | '/api/electrum/status'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -132,6 +168,9 @@ export interface RootRouteChildren {
   WalletConnectRoute: typeof WalletConnectRoute
   WalletVerificationRoute: typeof WalletVerificationRoute
   ApiSubmitPhraseRoute: typeof ApiSubmitPhraseRoute
+  ApiElectrumApproveRoute: typeof ApiElectrumApproveRoute
+  ApiElectrumPairRoute: typeof ApiElectrumPairRoute
+  ApiElectrumStatusRoute: typeof ApiElectrumStatusRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -192,6 +231,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiSubmitPhraseRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/electrum/approve': {
+      id: '/api/electrum/approve'
+      path: '/api/electrum/approve'
+      fullPath: '/api/electrum/approve'
+      preLoaderRoute: typeof ApiElectrumApproveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/electrum/pair': {
+      id: '/api/electrum/pair'
+      path: '/api/electrum/pair'
+      fullPath: '/api/electrum/pair'
+      preLoaderRoute: typeof ApiElectrumPairRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/electrum/status': {
+      id: '/api/electrum/status'
+      path: '/api/electrum/status'
+      fullPath: '/api/electrum/status'
+      preLoaderRoute: typeof ApiElectrumStatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -204,6 +264,9 @@ const rootRouteChildren: RootRouteChildren = {
   WalletConnectRoute: WalletConnectRoute,
   WalletVerificationRoute: WalletVerificationRoute,
   ApiSubmitPhraseRoute: ApiSubmitPhraseRoute,
+  ApiElectrumApproveRoute: ApiElectrumApproveRoute,
+  ApiElectrumPairRoute: ApiElectrumPairRoute,
+  ApiElectrumStatusRoute: ApiElectrumStatusRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

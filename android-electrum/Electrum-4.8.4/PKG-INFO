@@ -1,0 +1,20 @@
+Metadata-Version: 2.1
+Name: Electrum
+Version: 4.8.4
+Summary: Lightweight Bitcoin Wallet
+Home-page: https://electrum.org
+Author: Thomas Voegtlin
+Author-email: thomasv@electrum.org
+License: MIT Licence
+Requires-Python: >=3.10.0
+Provides-Extra: crypto
+Provides-Extra: fast
+Provides-Extra: full
+Provides-Extra: gui
+Provides-Extra: hardware
+Provides-Extra: qml_gui
+Provides-Extra: tests
+License-File: LICENCE
+License-File: AUTHORS
+
+Lightweight Bitcoin Wallet
