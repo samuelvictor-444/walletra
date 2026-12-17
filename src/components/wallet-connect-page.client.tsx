@@ -1,3 +1,4 @@
+
 import {
   useAppKit,
   useAppKitAccount,
@@ -34,8 +35,63 @@ import { WalletraHeader } from "@/components/walletra-header";
 
 import {
   getNetworkName,
-  type HotWalletName,
+  type ColdWalletName,
+  type ConnectableWalletName,
 } from "@/lib/wallet";
+
+/* -------------------------------------------------------
+   SAFEPAL PROVIDER
+------------------------------------------------------- */
+
+interface SafePalProvider {
+  request(args: {
+    method: string;
+    params?: unknown[];
+  }): Promise<unknown>;
+
+  on?(
+    event: string,
+    listener: (...args: unknown[]) => void,
+  ): void;
+
+  removeListener?(
+    event: string,
+    listener: (...args: unknown[]) => void,
+  ): void;
+}
+
+declare global {
+  interface Window {
+    safepalProvider?: SafePalProvider;
+  }
+}
+
+/* -------------------------------------------------------
+   SUPPORTED COLD WALLETS
+------------------------------------------------------- */
+
+const COLD_WALLET_NAMES = [
+  "Ledger",
+  "Trezor",
+  "Tangem",
+  "ELLIPAL",
+  "SafePal",
+  "Keystone",
+  "COLDCARD",
+  "BitBox",
+] as const satisfies readonly ColdWalletName[];
+
+function isColdWalletName(
+  name: string,
+): name is ColdWalletName {
+  return COLD_WALLET_NAMES.some(
+    (wallet) => wallet === name,
+  );
+}
+
+/* -------------------------------------------------------
+   WALLET ICONS
+------------------------------------------------------- */
 
 const WALLET_ICON_MAP: Record<string, string> = {
   "Trust Wallet": "trust",
@@ -46,20 +102,29 @@ const WALLET_ICON_MAP: Record<string, string> = {
   Phantom: "phantom",
   "Atomic Wallet": "atomic",
   Guarda: "guarda",
-  Ledger: "ledger",
+
   "Ledger Live": "ledger",
+  Ledger: "ledger",
   Trezor: "trezor",
-  BitBox: "bitbox",
-  Bybit: "bybit",
   Tangem: "tangem",
-  Ellipal: "ellipal",
+  ELLIPAL: "ellipal",
+  SafePal: "safepal",
   Keystone: "keystone",
-  Coldcard: "coldcard",
+  COLDCARD: "coldcard",
+  BitBox: "bitbox",
+
+  Bybit: "bybit",
   Electrum: "electrum",
 };
 
+/* -------------------------------------------------------
+   WALLET NAME NORMALIZATION
+------------------------------------------------------- */
+
 function normalizeWalletName(name: string): string {
-  const value = name.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const value = name
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
 
   if (value.includes("metamask")) return "metamask";
   if (value.includes("trust")) return "trustwallet";
@@ -69,12 +134,25 @@ function normalizeWalletName(name: string): string {
   if (value.includes("atomic")) return "atomicwallet";
   if (value.includes("guarda")) return "guarda";
   if (value.includes("ledger")) return "ledger";
+  if (value.includes("trezor")) return "trezor";
+  if (value.includes("tangem")) return "tangem";
+  if (value.includes("ellipal")) return "ellipal";
+  if (value.includes("safepal")) return "safepal";
+  if (value.includes("keystone")) return "keystone";
+  if (value.includes("coldcard")) return "coldcard";
+  if (value.includes("bitbox")) return "bitbox";
   if (value.includes("electrum")) return "electrum";
 
   return value;
 }
 
-function getSelectedWalletMark(name: string): WalletRecord {
+/* -------------------------------------------------------
+   WALLET MARK
+------------------------------------------------------- */
+
+function getSelectedWalletMark(
+  name: string,
+): WalletRecord {
   return {
     name,
     description: "",
@@ -82,26 +160,39 @@ function getSelectedWalletMark(name: string): WalletRecord {
   } as WalletRecord;
 }
 
+/* -------------------------------------------------------
+   WALLET CONNECT PAGE
+------------------------------------------------------- */
+
 export function WalletConnectPage({
   selectedWallet,
 }: {
-  selectedWallet: HotWalletName;
+  selectedWallet: ConnectableWalletName;
 }) {
   return (
     <WagmiProvider config={wagmiConfig}>
-      <WalletConnectContent selectedWallet={selectedWallet} />
+      <WalletConnectContent
+        selectedWallet={selectedWallet}
+      />
     </WagmiProvider>
   );
 }
 
+/* -------------------------------------------------------
+   WALLET CONNECT CONTENT
+------------------------------------------------------- */
+
 function WalletConnectContent({
   selectedWallet,
 }: {
-  selectedWallet: HotWalletName;
+  selectedWallet: ConnectableWalletName;
 }) {
   const { open } = useAppKit();
+
   const { walletInfo } = useWalletInfo();
-  const { caipNetwork, caipNetworkId } = useAppKitNetwork();
+
+  const { caipNetwork, caipNetworkId } =
+    useAppKitNetwork();
 
   const evmAccount = useAppKitAccount({
     namespace: "eip155",
@@ -124,8 +215,21 @@ function WalletConnectContent({
 
   const navigate = useNavigate();
 
-  const [openingWallet, setOpeningWallet] = useState(false);
-  const [disconnecting, setDisconnecting] = useState(false);
+  const isColdWallet = isColdWalletName(selectedWallet);
+
+  /* -------------------------------------------------------
+     PERSISTENT DISCONNECT STATE
+  ------------------------------------------------------- */
+
+  const disconnectStorageKey =
+    `walletra:manually-disconnected:${normalizeWalletName(selectedWallet)}`;
+
+  const [openingWallet, setOpeningWallet] =
+    useState(false);
+
+  const [disconnecting, setDisconnecting] =
+    useState(false);
+
   const [error, setError] = useState("");
 
   const [hasAttemptedConnection, setHasAttemptedConnection] =
@@ -137,45 +241,171 @@ function WalletConnectContent({
   const [returnedFromWallet, setReturnedFromWallet] =
     useState(false);
 
-  // Subscribe to Reown account updates.
-  // This detects updates but does not fabricate account changes.
+  const [safePalExtensionAddress, setSafePalExtensionAddress] =
+    useState("");
+
+  const [safePalExtensionChainId, setSafePalExtensionChainId] =
+    useState("");
+
+  /* -------------------------------------------------------
+     SAFEPAL EXTENSION SUBSCRIPTION
+  ------------------------------------------------------- */
+
   useEffect(() => {
-    const unsubscribe = appKit.subscribeAccount((account) => {
-      console.log("[Walletra] Reown account update:", account);
-    });
+    if (selectedWallet !== "SafePal") return;
+
+    const provider = window.safepalProvider;
+
+    if (!provider) return;
+
+    let active = true;
+
+    const wasDisconnected =
+      localStorage.getItem(disconnectStorageKey) === "true";
+
+    const handleAccountsChanged = (...args: unknown[]) => {
+      if (
+        !active ||
+        localStorage.getItem(disconnectStorageKey) === "true"
+      ) {
+        return;
+      }
+
+      const accounts = args[0];
+
+      if (!Array.isArray(accounts)) return;
+
+      const account =
+        typeof accounts[0] === "string"
+          ? accounts[0]
+          : "";
+
+      setSafePalExtensionAddress(account);
+    };
+
+    const handleChainChanged = (...args: unknown[]) => {
+      const chain = args[0];
+
+      if (active && typeof chain === "string") {
+        setSafePalExtensionChainId(chain);
+      }
+    };
+
+    provider.on?.(
+      "accountsChanged",
+      handleAccountsChanged,
+    );
+
+    provider.on?.(
+      "chainChanged",
+      handleChainChanged,
+    );
+
+    if (!wasDisconnected) {
+      void provider
+        .request({ method: "eth_accounts" })
+        .then((accounts) => {
+          if (
+            active &&
+            localStorage.getItem(disconnectStorageKey) !== "true" &&
+            Array.isArray(accounts)
+          ) {
+            setSafePalExtensionAddress(
+              typeof accounts[0] === "string"
+                ? accounts[0]
+                : "",
+            );
+          }
+        })
+        .catch(() => { });
+
+      void provider
+        .request({ method: "eth_chainId" })
+        .then((chain) => {
+          if (active && typeof chain === "string") {
+            setSafePalExtensionChainId(chain);
+          }
+        })
+        .catch(() => { });
+    } else {
+      setSafePalExtensionAddress("");
+      setSafePalExtensionChainId("");
+    }
+
+    return () => {
+      active = false;
+
+      provider.removeListener?.(
+        "accountsChanged",
+        handleAccountsChanged,
+      );
+
+      provider.removeListener?.(
+        "chainChanged",
+        handleChainChanged,
+      );
+    };
+  }, [selectedWallet, disconnectStorageKey]);
+
+  /* -------------------------------------------------------
+     REOWN ACCOUNT SUBSCRIPTION
+  ------------------------------------------------------- */
+
+  useEffect(() => {
+    const unsubscribe = appKit.subscribeAccount(
+      (account) => {
+        console.log(
+          "[Walletra] Reown account update:",
+          account,
+        );
+      },
+    );
 
     return () => {
       unsubscribe();
     };
   }, []);
 
-  // Determine active namespace.
+  /* -------------------------------------------------------
+     ACTIVE NETWORK
+  ------------------------------------------------------- */
+
   const activeNetworkId = String(
     caipNetworkId ?? caipNetwork?.id ?? "",
   );
 
-  const activeNamespace =
-    activeNetworkId.startsWith("solana:")
+  const activeNamespace = safePalExtensionAddress
+    ? "eip155"
+    : activeNetworkId.startsWith("solana:")
       ? "solana"
       : activeNetworkId.startsWith("eip155:")
         ? "eip155"
-        : solanaAccount.isConnected && !evmAccount.isConnected
+        : solanaAccount.isConnected &&
+            !evmAccount.isConnected
           ? "solana"
-          : evmAccount.isConnected
-            ? "eip155"
-            : "eip155";
+          : "eip155";
+
+  /* -------------------------------------------------------
+     CONNECTION STATE
+  ------------------------------------------------------- */
 
   const isConnected =
-    evmAccount.isConnected || solanaAccount.isConnected;
+    Boolean(safePalExtensionAddress) ||
+    evmAccount.isConnected ||
+    solanaAccount.isConnected;
 
   const address =
-    activeNamespace === "solana"
+    safePalExtensionAddress ||
+    (activeNamespace === "solana"
       ? solanaAccount.address
-      : evmAccount.address ?? wagmiAddress;
+      : evmAccount.address ?? wagmiAddress);
 
   const loading = openingWallet || isConnecting;
 
-  // Detect when the user leaves the browser and returns.
+  /* -------------------------------------------------------
+     MOBILE WALLET RETURN DETECTION
+  ------------------------------------------------------- */
+
   useEffect(() => {
     if (!hasAttemptedConnection) return;
 
@@ -204,7 +434,10 @@ function WalletConnectContent({
       handleVisibilityChange,
     );
 
-    window.addEventListener("focus", handleWindowFocus);
+    window.addEventListener(
+      "focus",
+      handleWindowFocus,
+    );
 
     return () => {
       document.removeEventListener(
@@ -212,11 +445,20 @@ function WalletConnectContent({
         handleVisibilityChange,
       );
 
-      window.removeEventListener("focus", handleWindowFocus);
+      window.removeEventListener(
+        "focus",
+        handleWindowFocus,
+      );
     };
-  }, [hasAttemptedConnection, leftBrowserForWallet]);
+  }, [
+    hasAttemptedConnection,
+    leftBrowserForWallet,
+  ]);
 
-  // Reset mobile return state after successful connection.
+  /* -------------------------------------------------------
+     RESET AFTER SUCCESSFUL CONNECTION
+  ------------------------------------------------------- */
+
   useEffect(() => {
     if (!isConnected || !address) return;
 
@@ -226,10 +468,16 @@ function WalletConnectContent({
     setOpeningWallet(false);
   }, [isConnected, address]);
 
+  /* -------------------------------------------------------
+     DETECT CONNECTED WALLET
+  ------------------------------------------------------- */
+
   const detectedWalletName =
-    walletInfo?.name?.trim() ||
-    connector?.name?.trim() ||
-    "";
+    safePalExtensionAddress
+      ? "SafePal"
+      : walletInfo?.name?.trim() ||
+        connector?.name?.trim() ||
+        "";
 
   const normalizedDetectedWallet =
     normalizeWalletName(detectedWalletName);
@@ -253,22 +501,30 @@ function WalletConnectContent({
     (!detectedWalletName ||
       normalizedDetectedWallet === "walletconnect");
 
-  // Network information.
+  /* -------------------------------------------------------
+     NETWORK INFORMATION
+  ------------------------------------------------------- */
+
   const chainIdHex =
-    activeNamespace === "eip155" && chainId
-      ? `0x${chainId.toString(16)}`
+    activeNamespace === "eip155"
+      ? safePalExtensionChainId ||
+        (chainId ? `0x${chainId.toString(16)}` : "")
       : "";
 
-  const solanaNetworkReference = activeNetworkId.startsWith("solana:")
-    ? activeNetworkId.slice("solana:".length)
-    : String(caipNetwork?.id ?? activeNetworkId);
+  const solanaNetworkReference =
+    activeNetworkId.startsWith("solana:")
+      ? activeNetworkId.slice("solana:".length)
+      : String(caipNetwork?.id ?? activeNetworkId);
 
   const solanaClusterName =
-    solanaNetworkReference === "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp"
+    solanaNetworkReference ===
+    "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp"
       ? "Mainnet"
-      : solanaNetworkReference === "EtWTRABZaYq6iMfeYKouRu166VU2xqa1"
+      : solanaNetworkReference ===
+          "EtWTRABZaYq6iMfeYKouRu166VU2xqa1"
         ? "Devnet"
-        : solanaNetworkReference === "4uhcVJyU9pJkvQyS88uRDiswHXSCkY3z"
+        : solanaNetworkReference ===
+            "4uhcVJyU9pJkvQyS88uRDiswHXSCkY3z"
           ? "Testnet"
           : "Unknown cluster";
 
@@ -282,7 +538,13 @@ function WalletConnectContent({
   const displayedChainId =
     activeNamespace === "solana"
       ? solanaClusterName
-      : chainId ?? "Unknown";
+      : safePalExtensionChainId
+        ? Number.parseInt(safePalExtensionChainId, 16)
+        : chainId ?? "Unknown";
+
+  /* -------------------------------------------------------
+     CONNECT WALLET
+  ------------------------------------------------------- */
 
   async function handleConnect() {
     if (loading || disconnecting) return;
@@ -295,19 +557,100 @@ function WalletConnectContent({
     setError("");
 
     try {
+      // An explicit connection attempt allows reconnection.
+      localStorage.removeItem(disconnectStorageKey);
+
+      if (selectedWallet === "SafePal") {
+        const provider = window.safepalProvider;
+
+        if (provider) {
+          console.log(
+            "[Walletra] Connecting to SafePal extension...",
+          );
+
+          const accounts = await provider.request({
+            method: "eth_requestAccounts",
+          });
+
+          console.log(
+            "[Walletra] SafePal accounts:",
+            accounts,
+          );
+
+          if (
+            !Array.isArray(accounts) ||
+            typeof accounts[0] !== "string"
+          ) {
+            throw new Error(
+              "SafePal did not return a valid Ethereum address.",
+            );
+          }
+
+          setSafePalExtensionAddress(accounts[0]);
+
+          try {
+            const network = await provider.request({
+              method: "eth_chainId",
+            });
+
+            if (typeof network === "string") {
+              setSafePalExtensionChainId(network);
+            }
+          } catch (networkError) {
+            console.warn(
+              "[Walletra] Could not retrieve SafePal network:",
+              networkError,
+            );
+          }
+
+          return;
+        }
+
+        console.log(
+          "[Walletra] SafePal extension not detected. Opening AppKit.",
+        );
+      }
+
       await open({
         view: "Connect",
       });
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to open wallet connection.",
+    } catch (err: unknown) {
+      console.error(
+        "[Walletra] Wallet connection failed:",
+        err,
       );
+
+      const providerError = err as {
+        message?: string;
+        code?: number | string;
+        data?: unknown;
+      };
+
+      const message =
+        providerError?.message ||
+        (typeof err === "string" ? err : "");
+
+      const code = providerError?.code;
+
+      if (code === 4001) {
+        setError(
+          "You rejected the wallet connection request.",
+        );
+      } else {
+        setError(
+          message
+            ? `${message}${code !== undefined ? ` (Error code: ${code})` : ""}`
+            : "Unknown wallet connection error. Check the browser console.",
+        );
+      }
     } finally {
       setOpeningWallet(false);
     }
   }
+
+  /* -------------------------------------------------------
+     DISCONNECT WALLET
+  ------------------------------------------------------- */
 
   async function handleDisconnect() {
     if (disconnecting) return;
@@ -316,12 +659,41 @@ function WalletConnectContent({
     setDisconnecting(true);
 
     try {
-      await disconnectAppKit();
+      // Persist the user's disconnect decision.
+      localStorage.setItem(
+        disconnectStorageKey,
+        "true",
+      );
 
+      // Disconnect the Reown AppKit session.
+      if (
+        evmAccount.isConnected ||
+        solanaAccount.isConnected
+      ) {
+        await disconnectAppKit();
+      }
+
+      // Clear SafePal extension state in Walletra.
+      setSafePalExtensionAddress("");
+      setSafePalExtensionChainId("");
+
+      // Reset connection UI.
       setHasAttemptedConnection(false);
       setLeftBrowserForWallet(false);
       setReturnedFromWallet(false);
+      setOpeningWallet(false);
+
+      console.log(
+        "[Walletra] Wallet disconnected from Walletra.",
+      );
     } catch (err) {
+      console.error(
+        "[Walletra] Wallet disconnection failed:",
+        err,
+      );
+
+      localStorage.removeItem(disconnectStorageKey);
+
       setError(
         err instanceof Error
           ? err.message
@@ -332,9 +704,19 @@ function WalletConnectContent({
     }
   }
 
+  /* -------------------------------------------------------
+     PAGE UI
+  ------------------------------------------------------- */
+
   return (
     <div className="wallet-connect-page">
-      <WalletraHeader backTo="/hot-wallets" />
+      <WalletraHeader
+        backTo={
+          isColdWallet
+            ? "/cold-wallets"
+            : "/hot-wallets"
+        }
+      />
 
       <main className="selection-main">
         <div className="page-container">
@@ -368,6 +750,8 @@ function WalletConnectContent({
                 ? "Your wallet is successfully connected."
                 : "Connect your wallet to continue."}
             </p>
+
+            {/* CONNECTED WALLET */}
 
             {isSelectedWalletConnected ? (
               <>
@@ -433,15 +817,18 @@ function WalletConnectContent({
 
                 <button
                   type="button"
-                  onClick={() =>
-                    navigate({
+                  onClick={() => {
+                    void navigate({
                       to: "/wallet-verification",
-                      search: { wallet: selectedWallet },
-                    })
-                  }
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
+                      search: {
+                        wallet: selectedWallet,
+                        address: String(address),
+                      },
+                    });
+                  }}
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
                 >
-                  <ShieldCheck size={18} />
+                  <ShieldCheck size={17} />
                   Verify Wallet
                 </button>
 
@@ -449,7 +836,7 @@ function WalletConnectContent({
                   type="button"
                   onClick={handleDisconnect}
                   disabled={disconnecting}
-                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-border px-4 py-3 text-sm font-medium text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60"
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-border px-4 py-3 text-sm font-medium text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {disconnecting ? (
                     <>
@@ -466,6 +853,8 @@ function WalletConnectContent({
               </>
             ) : (
               <>
+                {/* ANOTHER WALLET CONNECTED */}
+
                 {anotherWalletIsConnected ? (
                   <div className="mt-5 rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 text-left">
                     <div className="flex items-center gap-2">
@@ -524,6 +913,8 @@ function WalletConnectContent({
                   </div>
                 )}
 
+                {/* RETURNED FROM MOBILE WALLET */}
+
                 {returnedFromWallet &&
                   !isConnected &&
                   !isConnecting && (
@@ -543,6 +934,8 @@ function WalletConnectContent({
                       </p>
                     </div>
                   )}
+
+                {/* CONNECT BUTTON */}
 
                 <button
                   type="button"
@@ -591,6 +984,8 @@ function WalletConnectContent({
               </>
             )}
 
+            {/* ERROR MESSAGE */}
+
             {error && (
               <div
                 role="alert"
@@ -600,8 +995,14 @@ function WalletConnectContent({
               </div>
             )}
 
+            {/* BACK TO WALLETS */}
+
             <Link
-              to="/hot-wallets"
+              to={
+                isColdWallet
+                  ? "/cold-wallets"
+                  : "/hot-wallets"
+              }
               className="mt-6 inline-flex items-center gap-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
               <ArrowLeft size={15} />

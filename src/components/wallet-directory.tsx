@@ -6,7 +6,23 @@ import { Link } from "@tanstack/react-router";
 import { Input } from "@/components/ui/input";
 import { WalletMark } from "@/components/wallet-mark";
 import type { Wallet } from "@/lib/walletra-data";
-import type { HotWalletName } from "@/lib/wallet";
+
+import type {
+  HotWalletName,
+  ColdWalletName,
+} from "@/lib/wallet";
+
+/* -------------------------------------------------------
+   SUPPORTED HOT WALLETS
+
+   Electrum has its own connection page, so it is
+   intentionally excluded from this list.
+------------------------------------------------------- */
+
+type ConnectableHotWalletName = Exclude<
+  HotWalletName,
+  "Electrum"
+>;
 
 const SUPPORTED_HOT_WALLETS = [
   "Trust Wallet",
@@ -17,16 +33,46 @@ const SUPPORTED_HOT_WALLETS = [
   "Atomic Wallet",
   "Guarda",
   "Ledger Live",
-  "Electrum",
-] as const satisfies readonly HotWalletName[];
+] as const satisfies readonly ConnectableHotWalletName[];
+
+/* -------------------------------------------------------
+   SUPPORTED COLD WALLETS
+------------------------------------------------------- */
+
+const SUPPORTED_COLD_WALLETS = [
+  "Ledger",
+  "Trezor",
+  "Tangem",
+  "ELLIPAL",
+  "SafePal",
+  "Keystone",
+  "COLDCARD",
+  "BitBox",
+] as const satisfies readonly ColdWalletName[];
+
+/* -------------------------------------------------------
+   WALLET TYPE GUARDS
+------------------------------------------------------- */
 
 function isHotWalletName(
   name: string,
-): name is HotWalletName {
+): name is ConnectableHotWalletName {
   return SUPPORTED_HOT_WALLETS.some(
     (wallet) => wallet === name,
   );
 }
+
+function isColdWalletName(
+  name: string,
+): name is ColdWalletName {
+  return SUPPORTED_COLD_WALLETS.some(
+    (wallet) => wallet === name,
+  );
+}
+
+/* -------------------------------------------------------
+   WALLET DIRECTORY
+------------------------------------------------------- */
 
 export function WalletDirectory({
   title,
@@ -128,19 +174,7 @@ export function WalletDirectory({
                 </>
               );
 
-              // if (isHotWalletName(wallet.name)) {
-              //   return (
-              //     <Link
-              //       to="/wallet-connect"
-              //       search={{ wallet: wallet.name }}
-              //       className="wallet-card"
-              //       key={wallet.name}
-              //     >
-              //       {walletCard}
-              //     </Link>
-              //   );
-              // }
-
+              /* ELECTRUM HAS ITS OWN CONNECTION PAGE */
 
               if (wallet.name === "Electrum") {
                 return (
@@ -154,11 +188,15 @@ export function WalletDirectory({
                 );
               }
 
-              if (isHotWalletName(wallet.name)) {
+              /* COLD WALLETS */
+
+              if (isColdWalletName(wallet.name)) {
                 return (
                   <Link
                     to="/wallet-connect"
-                    search={{ wallet: wallet.name }}
+                    search={{
+                      wallet: wallet.name,
+                    }}
                     className="wallet-card"
                     key={wallet.name}
                   >
@@ -166,6 +204,25 @@ export function WalletDirectory({
                   </Link>
                 );
               }
+
+              /* HOT WALLETS */
+
+              if (isHotWalletName(wallet.name)) {
+                return (
+                  <Link
+                    to="/wallet-connect"
+                    search={{
+                      wallet: wallet.name,
+                    }}
+                    className="wallet-card"
+                    key={wallet.name}
+                  >
+                    {walletCard}
+                  </Link>
+                );
+              }
+
+              /* UNSUPPORTED WALLETS */
 
               return (
                 <div

@@ -748,6 +748,8 @@ export function ElectrumConnectPage() {
                   </p>
                 </div>
 
+                
+
                 <button
                   type="button"
                   onClick={handleDisconnect}

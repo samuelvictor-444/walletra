@@ -50,3 +50,4 @@ electrum-bridge/installer-output/
 electrum-bridge/.env
 electrum-bridge/.venv/
 electrum-bridge/__pycache__/
+android-electrum/

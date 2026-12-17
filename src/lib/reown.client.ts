@@ -60,7 +60,11 @@ export const appKit = createAppKit({
 
   // Promote Coinbase Wallet in the wallet selector.
   featuredWalletIds: [
+    // Coinbase Wallet
     "fd20dc426fb37566d803205b19bbc1d4096b248ac04548e3cfb6b3a38bd033aa",
+
+    // SafePal
+    "0b415a746fb9ee99cce155c2ceca0c6f6061b1dbca2d722b3ba16381d0562150",
   ],
 
   metadata: {

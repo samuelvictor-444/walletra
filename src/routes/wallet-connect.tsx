@@ -11,7 +11,7 @@ import {
 
 import { LoaderCircle } from "lucide-react";
 
-import type { HotWalletName } from "@/lib/wallet";
+import type { ConnectableWalletName } from "@/lib/wallet";
 
 const WalletConnectPage = lazy(() =>
   import("@/components/wallet-connect-page.client").then(
@@ -21,7 +21,7 @@ const WalletConnectPage = lazy(() =>
   ),
 );
 
-const SUPPORTED_HOT_WALLETS = [
+const SUPPORTED_WALLETS = [
   "Trust Wallet",
   "Coinbase Wallet (Base app)",
   "MetaMask",
@@ -30,14 +30,22 @@ const SUPPORTED_HOT_WALLETS = [
   "Atomic Wallet",
   "Guarda",
   "Ledger Live",
-] as const satisfies readonly HotWalletName[];
+  "Ledger",
+  "Trezor",
+  "Tangem",
+  "ELLIPAL",
+  "SafePal",
+  "Keystone",
+  "COLDCARD",
+  "BitBox",
+] as const satisfies readonly ConnectableWalletName[];
 
-function isHotWalletName(
+function isConnectableWalletName(
   value: unknown,
-): value is HotWalletName {
+): value is ConnectableWalletName {
   return (
     typeof value === "string" &&
-    SUPPORTED_HOT_WALLETS.some(
+    SUPPORTED_WALLETS.some(
       (wallet) => wallet === value,
     )
   );
@@ -69,9 +77,9 @@ function WalletConnectRoute() {
 
 export const Route = createFileRoute("/wallet-connect")({
   validateSearch: (search: Record<string, unknown>) => ({
-   wallet: isHotWalletName(search["wallet"])
-  ? search["wallet"]
-  : "MetaMask",
+    wallet: isConnectableWalletName(search["wallet"])
+      ? search["wallet"]
+      : "MetaMask",
   }),
 
   head: () => ({

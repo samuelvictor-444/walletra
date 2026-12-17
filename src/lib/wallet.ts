@@ -83,6 +83,21 @@ export type HotWalletName =
   | "Ledger Live"
   | "Electrum";
 
+
+  export type ColdWalletName =
+  | "Ledger"
+  | "Trezor"
+  | "Tangem"
+  | "ELLIPAL"
+  | "SafePal"
+  | "Keystone"
+  | "COLDCARD"
+  | "BitBox";
+
+export type ConnectableWalletName =
+  | Exclude<HotWalletName, "Electrum">
+  | ColdWalletName;
+  
 interface DiscoveredProvider {
   provider: EthereumProvider;
   info?: EIP6963ProviderInfo;
