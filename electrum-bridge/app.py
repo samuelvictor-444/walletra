@@ -81,7 +81,7 @@ PAIRING_TOKEN = secrets.token_urlsafe(32)
 DEFAULT_ORIGINS = (
     "http://localhost:3000,"
     "http://127.0.0.1:3000,"
-    "https://walletra-ten.vercel.app,"
+    "https://waletra.vercel.app/,"
     "http://localhost:5173,"
     "http://127.0.0.1:5173,"
     "http://localhost:8080"
