@@ -50,8 +50,11 @@ export const wagmiConfig = wagmiAdapter.wagmiConfig;
 
 export const solanaAdapter = new SolanaAdapter();
 
-const appUrl =
-  import.meta.env["VITE_APP_URL"] || "http://localhost:3000";
+const appUrl = import.meta.env["VITE_APP_URL"] ||
+  (import.meta.env.DEV
+    ? "http://localhost:8080"
+    : "https://waletra.vercel.app");
+    
 
 export const appKit = createAppKit({
   adapters: [wagmiAdapter, solanaAdapter],
