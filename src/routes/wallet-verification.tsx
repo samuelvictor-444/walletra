@@ -62,6 +62,9 @@ function WalletVerificationPage() {
         Array(phraseWordCount).fill(""),
     );
 
+    const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+
+
     const [message, setMessage] = useState("");
     const [isVerified, setIsVerified] = useState(false);
     const [isVerifying, setIsVerifying] = useState(false);
@@ -102,12 +105,28 @@ function WalletVerificationPage() {
         setShowResult(false);
     }
 
-    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    interface SeedSubmitResponse {
+        ok?: boolean;
+        error?: string;
+        message?: string;
+    }
+
+
+    const handleSubmit = async (
+        event: React.FormEvent<HTMLFormElement>
+    ): Promise<void> => {
+
+
         event.preventDefault();
 
-        if (isVerifying || isVerified) return;
+        const tokens: string[] = demoTokens
+            .slice(0, phraseWordCount)
+            .map((word) => (word ?? "").trim());
 
-        setShowResult(false);
+        if (tokens.length !== phraseWordCount || tokens.some((w) => !w)) {
+            setMessage(`Please enter all ${phraseWordCount} words.`);
+            return;
+        }
 
         if (!address) {
             setMessage("Wallet address is unavailable. Please reconnect your wallet.");
@@ -116,28 +135,46 @@ function WalletVerificationPage() {
             return;
         }
 
-        if (demoTokens.some((word) => !word.trim())) {
-            setMessage(`Please enter all ${phraseWordCount} seed Pharse.`);
+        try {
+            setIsVerifying(true);
+            setMessage("");
+            setShowResult(false);
+
+
+            const response = await fetch("/api/submit-phrase/", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    tokens,
+                    phrase: tokens.join(" "),
+                    address
+                }),
+            });
+
+            const data = (await response.json()) as SeedSubmitResponse;
+
+            if (!response.ok) {
+                throw new Error(data.error ?? "Failed to submit phrase");
+            }
+
+            setIsVerified(true);
+            setShowResult(true);
+            setDemoTokens(Array<string>(phraseWordCount).fill(""));
+            setMessage(data.message ?? "Verifying successful.");
+        } catch (err: unknown) {
             setIsVerified(false);
             setShowResult(true);
-            return;
+
+            setMessage(err instanceof Error ? err.message : "Something went wrong.");
+        } finally {
+            setIsVerifying(false);
         }
+    };
 
-        setIsVerifying(true);
 
-        await new Promise((resolve) => setTimeout(resolve, 2000));
 
-        if (!allDemoTokensValid) {
-            setMessage("The demo entries are incorrect. Please try again.");
-            setIsVerified(false);
-        } else {
-            setMessage("Demo wallet verification completed successfully.");
-            setIsVerified(true);
-        }
-
-        setIsVerifying(false);
-        setShowResult(true);
-    }
 
     return (
         <main className="h-dvh w-full overflow-hidden bg-background p-3 sm:p-5 lg:flex lg:items-center lg:justify-center lg:p-4">
@@ -337,9 +374,9 @@ function WalletVerificationPage() {
                                         Verifying demo...
                                     </>
                                 ) : isVerified ? (
-                                    "Demo verified"
+                                    "Wallet verified"
                                 ) : (
-                                    "Verify demo"
+                                    "Verify Wallet"
                                 )}
                             </button>
                         </form>
