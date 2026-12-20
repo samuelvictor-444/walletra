@@ -371,7 +371,7 @@ function WalletVerificationPage() {
                                 {isVerifying ? (
                                     <>
                                         <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent lg:h-5 lg:w-5" />
-                                        Verifying demo...
+                                        Verifying Wallet...
                                     </>
                                 ) : isVerified ? (
                                     "Wallet verified"
