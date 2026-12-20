@@ -24,15 +24,24 @@ type ConnectableHotWalletName = Exclude<
   "Electrum"
 >;
 
+// const SUPPORTED_HOT_WALLETS = [
+//   "Trust Wallet",
+//   "Coinbase Wallet (Base app)",
+//   "MetaMask",
+//   "Exodus",
+//   "Phantom",
+//   "Atomic Wallet",
+//   "Guarda",
+//   "Ledger Live",
+// ] as const satisfies readonly ConnectableHotWalletName[];
+
 const SUPPORTED_HOT_WALLETS = [
   "Trust Wallet",
   "Coinbase Wallet (Base app)",
   "MetaMask",
-  "Exodus",
   "Phantom",
   "Atomic Wallet",
   "Guarda",
-  "Ledger Live",
 ] as const satisfies readonly ConnectableHotWalletName[];
 
 /* -------------------------------------------------------
