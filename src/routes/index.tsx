@@ -266,7 +266,7 @@ function LandingPage() {
 
       {/* WALLET DECORATIVE ILLUSTRATION */}
       <section
-        className="relative isolate flex min-h-[280px] w-full items-center justify-center overflow-hidden py-10 sm:min-h-[340px] sm:py-14"
+        className="relative isolate flex min-h-70 w-full items-center justify-center overflow-hidden py-10 sm:min-h-85 sm:py-14"
         aria-label="Walletra wallet connection illustration"
       >
         <WalletHeroArt />
