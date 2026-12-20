@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react"; 
+import { useCallback, useEffect, useState } from "react";
 
 import {
   AlertCircle,
@@ -284,7 +284,10 @@ export function ElectrumConnectPage() {
 
   // Android: check pairing status until Electrum approves or rejects.
   useEffect(() => {
-    if (!androidPairing || !androidWaiting) return;
+    if (androidPairing === null || !androidWaiting) return;
+
+    // Capture the non-null pairing for the asynchronous polling function.
+    const pairing = androidPairing;
 
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -293,7 +296,7 @@ export function ElectrumConnectPage() {
     async function checkPairing() {
       if (cancelled || checking) return;
 
-      if (Date.now() >= androidPairing.expiresAt) {
+      if (Date.now() >= pairing.expiresAt) {
         setAndroidWaiting(false);
         setAndroidPairing(null);
         setError(
@@ -307,11 +310,11 @@ export function ElectrumConnectPage() {
       try {
         const response = await fetch(
           `/api/electrum/status?sessionId=${encodeURIComponent(
-            androidPairing.sessionId,
+            pairing.sessionId,
           )}`,
           {
             headers: {
-              Authorization: `Bearer ${androidPairing.browserToken}`,
+              Authorization: `Bearer ${pairing.browserToken}`,
             },
             cache: "no-store",
           },
@@ -556,14 +559,13 @@ export function ElectrumConnectPage() {
       params.set("amount", bitcoinAmount);
     }
 
-    const paymentUri = `bitcoin:${address}${
-      params.toString() ? `?${params.toString()}` : ""
-    }`;
+    const paymentUri = `bitcoin:${address}${params.toString() ? `?${params.toString()}` : ""
+      }`;
 
     window.location.href = paymentUri;
   }
 
-  const isConnected = Boolean(connectedWallet);
+  const isConnected = connectedWallet !== null;
 
   return (
     <div className="wallet-connect-page">
@@ -619,7 +621,7 @@ export function ElectrumConnectPage() {
                   className="animate-spin text-primary"
                 />
               </div>
-            ) : isAndroid && !isConnected ? (
+            ) : isAndroid && connectedWallet === null ? (
               <>
                 <div className="mt-6 rounded-xl border border-border bg-muted/30 p-4 text-left">
                   <div className="flex items-center gap-3">
@@ -718,7 +720,7 @@ export function ElectrumConnectPage() {
                   </p>
                 </div>
               </>
-            ) : isAndroid ? (
+            ) : isAndroid && connectedWallet !== null ? (
               <>
                 <div className="mt-5 flex justify-center">
                   <span className="inline-flex items-center gap-2 rounded-full border border-green-500/20 bg-green-500/10 px-3 py-1.5 text-xs font-medium text-green-600">
@@ -839,7 +841,7 @@ export function ElectrumConnectPage() {
                   Disconnect Wallet
                 </button>
               </>
-            ) : !isConnected ? (
+            ) : connectedWallet === null ? (
               <>
                 {/* WINDOWS BRIDGE DOWNLOAD */}
                 <div className="mt-6 rounded-xl border border-border bg-muted/30 p-4 text-left">
