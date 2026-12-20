@@ -466,7 +466,7 @@ function WalletVerificationPage() {
             {/* Animated Result Overlay */}
             {showResult && (
                 <div
-                    className="result-overlay fixed inset-0 z-[100] flex items-center justify-center bg-black/65 px-4 backdrop-blur-md"
+                    className="result-overlay fixed inset-0 z-100 flex items-center justify-center bg-black/65 px-4 backdrop-blur-md"
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby="verification-result-title"

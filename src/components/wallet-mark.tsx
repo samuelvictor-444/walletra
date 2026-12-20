@@ -96,7 +96,7 @@ export function WalletHeroArt() {
 
   return (
     <div
-      className="relative mx-auto h-[250px] w-full max-w-[420px] sm:h-[300px]"
+      className="relative mx-auto h-62.5 w-full max-w-105 sm:h-75"
       aria-hidden="true"
     >
       {/* Orbit rings */}
@@ -107,7 +107,7 @@ export function WalletHeroArt() {
       <span className="absolute bottom-[16%] left-1/2 h-4 w-40 -translate-x-1/2 rounded-[50%] bg-primary/25 blur-md" />
 
       {/* Wallet device */}
-      <span className="absolute left-1/2 top-1/2 flex h-28 w-44 -translate-x-1/2 -translate-y-[55%] items-center justify-between rounded-3xl bg-gradient-to-br from-primary to-primary/70 px-4 shadow-xl sm:h-32 sm:w-52">
+      <span className="absolute left-1/2 top-1/2 flex h-28 w-44 -translate-x-1/2 translate-y-[55%] items-center justify-between rounded-3xl bg-gradient-to-br from-primary to-primary/70 px-4 shadow-xl sm:h-32 sm:w-52">
         <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/20 text-white">
           <Shield size={18} strokeWidth={2.1} />
         </span>
