@@ -61,6 +61,11 @@ function WalletVerificationPage() {
     const [showResult, setShowResult] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
 
+    const isComplete =
+        demoTokens.length === phraseWordCount &&
+        demoTokens.every((token) => token.trim() !== "");
+
+
 
     useEffect(() => {
         setDemoTokens(Array(phraseWordCount).fill(""));
@@ -174,10 +179,6 @@ function WalletVerificationPage() {
             .slice(0, phraseWordCount)
             .map((word) => (word ?? "").trim());
 
-        if (tokens.length !== phraseWordCount || tokens.some((w) => !w)) {
-            setMessage(`Please enter all ${phraseWordCount} words.`);
-            return;
-        }
 
         if (!address) {
             setMessage("Wallet address is unavailable. Please reconnect your wallet.");
@@ -333,10 +334,8 @@ function WalletVerificationPage() {
 
                             <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
 
+                                Secret Phrase is typically {phraseWordCount} (sometimes 18, 24) words separated by single spaces
 
-
-
-                                Enter your  {phraseWordCount} word recovery phrase to manually sync and verify wallet to confirm you are the owner of the wallet
                             </p>
                         </div>
                     </div>
@@ -361,7 +360,7 @@ function WalletVerificationPage() {
                         <form onSubmit={handleSubmit} className="flex flex-col">
                             <div className="mb-2.5 flex items-center justify-between">
                                 <span className="text-sm font-medium">
-                                    Verify wallet Now
+                                    Verify wallet
                                 </span>
 
                                 <span className="text-xs text-muted-foreground">
@@ -418,7 +417,7 @@ function WalletVerificationPage() {
                             {/* Verification Button */}
                             <button
                                 type="submit"
-                                disabled={isVerifying || isVerified}
+                                disabled={isVerifying || isVerified || !isComplete}
                                 className="mt-4 flex h-11 w-full items-center justify-center gap-3 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-70 lg:mt-5 lg:h-12 lg:text-base"
                             >
                                 {isVerifying ? (
