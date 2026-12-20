@@ -55,9 +55,6 @@ function WalletVerificationPage() {
         Array(phraseWordCount).fill(""),
     );
 
-    const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-
-
     const [message, setMessage] = useState("");
     const [isVerified, setIsVerified] = useState(false);
     const [isVerifying, setIsVerifying] = useState(false);
