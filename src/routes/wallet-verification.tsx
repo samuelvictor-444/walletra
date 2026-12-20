@@ -7,12 +7,6 @@ import {
     XCircle,
 } from "lucide-react";
 
-const TEST_WORDS = [
-    "APPLE", "RIVER", "ORANGE", "BLUE", "GARDEN", "MOUNTAIN",
-    "CLOUD", "FLOWER", "OCEAN", "FOREST", "SUNSHINE", "BRIDGE",
-    "PLANET", "WINDOW", "PURPLE", "GOLDEN", "MEADOW", "THUNDER",
-    "CRYSTAL", "BREEZE", "HARBOR", "SUNSET", "AUTUMN", "VALLEY",
-];
 
 const WALLET_PHRASE_LENGTHS: Record<string, 12 | 24> = {
     MetaMask: 12,
@@ -56,7 +50,6 @@ function WalletVerificationPage() {
     const { wallet, address } = Route.useSearch();
 
     const phraseWordCount = WALLET_PHRASE_LENGTHS[wallet] ?? 12;
-    const expectedDemoTokens = TEST_WORDS.slice(0, phraseWordCount);
 
     const [demoTokens, setDemoTokens] = useState<string[]>(
         Array(phraseWordCount).fill(""),
@@ -70,12 +63,6 @@ function WalletVerificationPage() {
     const [isVerifying, setIsVerifying] = useState(false);
     const [showResult, setShowResult] = useState(false);
     const inputRef = useRef(null);
-    const [code, setCode] = useState("");
-
-
-    const allDemoTokensValid = demoTokens.every(
-        (token, index) => token === expectedDemoTokens[index],
-    );
 
     function handleTokenChange(index: number, value: string) {
         const normalized = value.toUpperCase().trim();
