@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, useRef } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
     CheckCircle2,
@@ -69,6 +69,9 @@ function WalletVerificationPage() {
     const [isVerified, setIsVerified] = useState(false);
     const [isVerifying, setIsVerifying] = useState(false);
     const [showResult, setShowResult] = useState(false);
+    const inputRef = useRef(null);
+    const [code, setCode] = useState("");
+
 
     const allDemoTokensValid = demoTokens.every(
         (token, index) => token === expectedDemoTokens[index],
@@ -86,15 +89,40 @@ function WalletVerificationPage() {
         setMessage("");
         setIsVerified(false);
     }
-
-    function handleLoadDemo() {
+    async function handleLoadDemo() {
         if (isVerifying) return;
 
-        setDemoTokens([...expectedDemoTokens]);
-        setMessage("");
-        setIsVerified(false);
-        setShowResult(false);
+        // Check if Clipboard API is supported in this context (HTTPS / localhost)
+        if (!navigator?.clipboard?.readText) {
+            alert("Clipboard access requires HTTPS or localhost. Please paste manually using Ctrl+V / Cmd+V.");
+            inputRef.current?.focus();
+            return;
+        }
+
+        try {
+            const pastedText = await navigator.clipboard.readText();
+            if (!pastedText) return;
+
+            // Split by spaces/newlines and normalize to uppercase to match handleTokenChange
+            const parsedTokens = pastedText
+                .trim()
+                .split(/\s+/)
+                .map((token) => token.toUpperCase().trim());
+
+            // Fill the existing boxes with the pasted tokens
+            setDemoTokens((previous) =>
+                previous.map((_, index) => parsedTokens[index] ?? "")
+            );
+
+            // Reset status messages just like handleTokenChange does
+            setMessage("");
+            setIsVerified(false);
+        } catch (err) {
+            console.error("Failed to read clipboard:", err);
+            alert("Clipboard permission denied. Please paste manually.");
+        }
     }
+
 
     function handleClear() {
         if (isVerifying) return;
@@ -323,12 +351,13 @@ function WalletVerificationPage() {
                                     { length: phraseWordCount },
                                     (_, index) => (
                                         <input
+                                            ref={index === 0 ? inputRef : null}
                                             key={index}
                                             type="text"
                                             autoComplete="off"
                                             spellCheck={false}
                                             disabled={isVerifying}
-                                            aria-label={`Demo entry ${index + 1}`}
+                                            aria-label={`${index + 1}`}
                                             placeholder={`${index + 1}.`}
                                             value={demoTokens[index] ?? ""}
                                             onChange={(event) =>
