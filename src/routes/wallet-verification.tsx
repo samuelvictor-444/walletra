@@ -323,9 +323,9 @@ function WalletVerificationPage() {
                 <section className="flex h-full min-h-0 w-full flex-col overflow-hidden rounded-[24px] border border-border bg-card lg:grid lg:h-auto lg:max-h-full lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
                     {/* LEFT: identity + address (desktop); compact header (mobile) */}
                     <div className="flex shrink-0 items-center gap-3 border-b border-border p-4 sm:p-5 lg:flex-col lg:items-start lg:justify-center lg:gap-5 lg:border-b-0 lg:border-r lg:bg-muted/20 lg:p-7">
-                      
 
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-background lg:h-12 lg:w-12">
+
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 lg:h-12 lg:w-12">
                             <WalletMark
                                 wallet={{
                                     name: wallet,
