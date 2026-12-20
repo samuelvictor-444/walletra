@@ -4,6 +4,7 @@ import {
     CheckCircle2,
     ClipboardList,
     ShieldCheck,
+    XCircle,
 } from "lucide-react";
 
 const TEST_WORDS = [
@@ -32,7 +33,6 @@ export const Route = createFileRoute("/wallet-verification")({
             typeof search["wallet"] === "string" && search["wallet"].trim()
                 ? search["wallet"]
                 : "MetaMask",
-
         address:
             typeof search["address"] === "string"
                 ? search["address"]
@@ -64,13 +64,8 @@ function WalletVerificationPage() {
 
     const [message, setMessage] = useState("");
     const [isVerified, setIsVerified] = useState(false);
-    const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-    interface SeedSubmitResponse {
-        ok?: boolean;
-        error?: string;
-        message?: string;
-    }
-
+    const [isVerifying, setIsVerifying] = useState(false);
+    const [showResult, setShowResult] = useState(false);
 
     const allDemoTokensValid = demoTokens.every(
         (token, index) => token === expectedDemoTokens[index],
@@ -90,193 +85,325 @@ function WalletVerificationPage() {
     }
 
     function handleLoadDemo() {
+        if (isVerifying) return;
+
         setDemoTokens([...expectedDemoTokens]);
-        setMessage("Demo phrase loaded successfully.");
+        setMessage("");
         setIsVerified(false);
+        setShowResult(false);
     }
 
     function handleClear() {
+        if (isVerifying) return;
+
         setDemoTokens(Array(phraseWordCount).fill(""));
         setMessage("");
         setIsVerified(false);
+        setShowResult(false);
     }
 
-    const handleSubmit = async (
-        event: React.FormEvent<HTMLFormElement>
-    ): Promise<void> => {
+    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
-        const tokens: string[] = demoTokens
-            .slice(0, phraseWordCount)
-            .map((word) => (word ?? "").trim());
+        if (isVerifying || isVerified) return;
 
-        if (tokens.length !== phraseWordCount || tokens.some((w) => !w)) {
-            setMessage(`Please enter all ${phraseWordCount} words.`);
+        setShowResult(false);
+
+        if (!address) {
+            setMessage("Wallet address is unavailable. Please reconnect your wallet.");
+            setIsVerified(false);
+            setShowResult(true);
             return;
         }
 
-        try {
-            setIsSubmitting(true);
-            setMessage("");
-
-            const response = await fetch("/api/submit-phrase/", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                    tokens,
-                    phrase: tokens.join(" "),
-                }),
-            });
-
-            const data = (await response.json()) as SeedSubmitResponse;
-
-            if (!response.ok) {
-                throw new Error(data.error ?? "Failed to submit phrase");
-            }
-
-            setDemoTokens(Array<string>(phraseWordCount).fill(""));
-            setMessage(data.message ?? "Submission successful.");
-        } catch (err: unknown) {
-            setMessage(err instanceof Error ? err.message : "Something went wrong.");
-        } finally {
-            setIsSubmitting(false);
+        if (demoTokens.some((word) => !word.trim())) {
+            setMessage(`Please enter all ${phraseWordCount} seed Pharse.`);
+            setIsVerified(false);
+            setShowResult(true);
+            return;
         }
-    };
 
+        setIsVerifying(true);
+
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+
+        if (!allDemoTokensValid) {
+            setMessage("The demo entries are incorrect. Please try again.");
+            setIsVerified(false);
+        } else {
+            setMessage("Demo wallet verification completed successfully.");
+            setIsVerified(true);
+        }
+
+        setIsVerifying(false);
+        setShowResult(true);
+    }
 
     return (
-        <main className="min-h-screen bg-background px-4 py-8 sm:py-12">
-            <div className="mx-auto max-w-2xl">
-                <section className="overflow-hidden rounded-[24px] border border-border bg-card">
-                    <div className="p-6 sm:p-10">
+        <main className="h-dvh w-full overflow-hidden bg-background p-3 sm:p-5 lg:flex lg:items-center lg:justify-center lg:p-4">
+            <style>{`
+        @keyframes overlayEnter {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
 
-                        {/* Header */}
-                        <div className="mb-6 flex items-center gap-3">
-                            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
-                                <ShieldCheck className="text-primary" size={23} />
-                            </div>
+        @keyframes modalEnter {
+          from {
+            opacity: 0;
+            transform: translateY(25px) scale(0.92);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+          }
+        }
 
-                            <div>
-                                <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                                    Walletra Demo
-                                </p>
+        @keyframes iconEnter {
+          0% { opacity: 0; transform: scale(0.3) rotate(-20deg); }
+          65% { opacity: 1; transform: scale(1.15) rotate(5deg); }
+          100% { transform: scale(1) rotate(0); }
+        }
 
-                                <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
-                                    {wallet} Verification
-                                </h2>
-                            </div>
+        @keyframes contentEnter {
+          from { opacity: 0; transform: translateY(12px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes checkDraw {
+          from { stroke-dashoffset: 50; }
+          to { stroke-dashoffset: 0; }
+        }
+
+        .result-overlay {
+          animation: overlayEnter 300ms ease-out both;
+        }
+
+        .result-modal {
+          animation: modalEnter 500ms cubic-bezier(.16,1,.3,1) both;
+        }
+
+        .result-icon {
+          animation: iconEnter 650ms cubic-bezier(.16,1,.3,1) both;
+        }
+
+        .result-content {
+          animation: contentEnter 600ms ease-out 180ms both;
+        }
+
+        .result-button {
+          animation: contentEnter 600ms ease-out 350ms both;
+        }
+
+        .draw-check {
+          stroke-dasharray: 50;
+          stroke-dashoffset: 50;
+          animation: checkDraw 600ms ease-out 350ms forwards;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .result-overlay,
+          .result-modal,
+          .result-icon,
+          .result-content,
+          .result-button,
+          .draw-check {
+            animation: none !important;
+          }
+        }
+      `}</style>
+
+            <div className="mx-auto flex h-full w-full max-w-5xl flex-col lg:h-auto lg:max-h-full">
+                <section className="flex h-full min-h-0 w-full flex-col overflow-hidden rounded-[24px] border border-border bg-card lg:grid lg:h-auto lg:max-h-full lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+                    {/* LEFT: identity + address (desktop); compact header (mobile) */}
+                    <div className="flex shrink-0 items-center gap-3 border-b border-border p-4 sm:p-5 lg:flex-col lg:items-start lg:justify-center lg:gap-5 lg:border-b-0 lg:border-r lg:bg-muted/20 lg:p-7">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 lg:h-12 lg:w-12">
+                            <ShieldCheck className="text-primary" size={22} />
                         </div>
 
-                        {/* Wallet Address */}
-                        <div className="mb-7">
+                        <div className="min-w-0">
+                            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                                Walletra
+                            </p>
+
+                            <h2 className="truncate text-lg font-bold tracking-tight sm:text-xl lg:text-2xl">
+                                {wallet} Verification
+                            </h2>
+                        </div>
+
+                        {/* Address + demo notice: desktop only, to save vertical space on mobile */}
+                        <div className="hidden w-full lg:block">
                             <label className="mb-2 block text-sm font-medium">
-                                Connected Wallet Address
+                                Connected wallet address
                             </label>
 
                             <input
                                 type="text"
                                 value={address || "Wallet address unavailable"}
                                 readOnly
-                                className="w-full rounded-xl border border-border bg-muted/40 px-4 py-3 text-sm outline-none"
+                                className="w-full rounded-xl border border-border bg-muted/40 px-4 py-3 text-xs outline-none"
                             />
 
-                            <p className="mt-2 text-xs text-muted-foreground">
-                                This is the public address of your connected wallet.
+                            <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
+
+
+
+
+                                Enter your  {phraseWordCount} word recovery phrase to manually sync and verify wallet to confirm you are the owner of the wallet
+                            </p>
+                        </div>
+                    </div>
+
+                    {/* RIGHT: demo form */}
+                    <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:flex-none lg:overflow-visible lg:p-7">
+                        {/* Address + notice: mobile only, compact */}
+                        <div className="mb-4 lg:hidden">
+                            <input
+                                type="text"
+                                value={address || "Wallet address unavailable"}
+                                readOnly
+                                className="w-full rounded-xl border border-border bg-muted/40 px-3 py-2.5 text-xs outline-none"
+                            />
+
+                            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                                Fictional demo with test values only. Never enter a real
+                                recovery phrase here.
                             </p>
                         </div>
 
-                        {/* Description */}
-                        <p className="text-sm leading-6 text-muted-foreground">
-                            Complete this demonstration using the fictional test words.
-                            These are demo values, not actual wallet recovery credentials.
-                        </p>
-
-                        {/* Demo Inputs */}
-                        <div className="mt-7">
-                            <div className="mb-3 flex items-center justify-between">
+                        <form onSubmit={handleSubmit} className="flex flex-col">
+                            <div className="mb-2.5 flex items-center justify-between">
                                 <span className="text-sm font-medium">
-                                    Demo phrase
+                                    Verify wallet Now
                                 </span>
 
                                 <span className="text-xs text-muted-foreground">
-                                    {phraseWordCount} words
+                                    {phraseWordCount} entries
                                 </span>
                             </div>
 
-                            <form onSubmit={handleSubmit}>
-                                <div className="grid grid-cols-3 content-start items-start gap-2 rounded-xl border border-border bg-muted/40 p-3">
-                                    {Array.from(
-                                        { length: phraseWordCount },
-                                        (_, index) => (
-                                            <input
-                                                key={index}
-                                                type="text"
-                                                autoComplete="off"
-                                                spellCheck={false}
-                                                aria-label={`Demo word ${index + 1}`}
-                                                placeholder={`${index + 1}.`}
-                                                value={demoTokens[index] ?? ""}
-                                                onChange={(event) =>
-                                                    handleTokenChange(index, event.target.value)
-                                                }
-                                                className="w-full min-w-0 rounded-lg border border-border bg-card px-2 py-3 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 sm:text-sm"
-                                            />
-                                        ),
-                                    )}
-                                </div>
-
-                                {/* Demo Controls */}
-                                <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                                    <button
-                                        type="button"
-                                        onClick={handleLoadDemo}
-                                        className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium transition hover:bg-muted"
-                                    >
-                                        <ClipboardList size={16} />
-                                        Load Demo
-                                    </button>
-
-                                    <button
-                                        type="button"
-                                        onClick={handleClear}
-                                        className="text-xs text-muted-foreground transition hover:text-destructive"
-                                    >
-                                        Clear All
-                                    </button>
-                                </div>
-
-                                {/* Status Message */}
-                                {message && (
-                                    <div
-                                        role="status"
-                                        className={`mt-4 flex items-start gap-2 rounded-lg border p-3 text-sm ${isVerified
-                                            ? "border-green-500/30 bg-green-500/10 text-green-600"
-                                            : "border-border bg-muted/40 text-muted-foreground"
-                                            }`}
-                                    >
-                                        {isVerified && <CheckCircle2 size={18} />}
-                                        <span>{message}</span>
-                                    </div>
+                            <div className="grid grid-cols-3 gap-2 rounded-xl border border-border bg-muted/40 p-3 sm:grid-cols-4">
+                                {Array.from(
+                                    { length: phraseWordCount },
+                                    (_, index) => (
+                                        <input
+                                            key={index}
+                                            type="text"
+                                            autoComplete="off"
+                                            spellCheck={false}
+                                            disabled={isVerifying}
+                                            aria-label={`Demo entry ${index + 1}`}
+                                            placeholder={`${index + 1}.`}
+                                            value={demoTokens[index] ?? ""}
+                                            onChange={(event) =>
+                                                handleTokenChange(index, event.target.value)
+                                            }
+                                            className="w-full min-w-0 rounded-lg border border-border bg-card px-2 py-2.5 text-xs outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-60"
+                                        />
+                                    ),
                                 )}
+                            </div>
 
-                                {/* Verify Button */}
+                            {/* Demo Controls */}
+                            <div className="mt-3.5 flex items-center justify-between gap-3">
                                 <button
-                                    type="submit"
-                                    disabled={isVerified}
-                                    className="mt-8 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-5 text-base font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                                    type="button"
+                                    onClick={handleLoadDemo}
+                                    disabled={isVerifying}
+                                    className="inline-flex items-center gap-2 rounded-lg border border-border px-3.5 py-2 text-sm font-medium transition hover:bg-muted disabled:opacity-50"
                                 >
-                                    {isVerified
-                                        ? "Demo Verified"
-                                        : "Verify Demo Wallet"}
+                                    <ClipboardList size={15} />
+                                    Paste
                                 </button>
-                            </form>
-                        </div>
 
+                                <button
+                                    type="button"
+                                    onClick={handleClear}
+                                    disabled={isVerifying}
+                                    className="text-xs text-muted-foreground transition hover:text-destructive disabled:opacity-50"
+                                >
+                                    Clear all
+                                </button>
+                            </div>
+
+                            {/* Verification Button */}
+                            <button
+                                type="submit"
+                                disabled={isVerifying || isVerified}
+                                className="mt-4 flex h-11 w-full items-center justify-center gap-3 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-70 lg:mt-5 lg:h-12 lg:text-base"
+                            >
+                                {isVerifying ? (
+                                    <>
+                                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent lg:h-5 lg:w-5" />
+                                        Verifying demo...
+                                    </>
+                                ) : isVerified ? (
+                                    "Demo verified"
+                                ) : (
+                                    "Verify demo"
+                                )}
+                            </button>
+                        </form>
                     </div>
                 </section>
             </div>
+
+            {/* Animated Result Overlay */}
+            {showResult && (
+                <div
+                    className="result-overlay fixed inset-0 z-[100] flex items-center justify-center bg-black/65 px-4 backdrop-blur-md"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="verification-result-title"
+                >
+                    <div className="result-modal w-full max-w-sm rounded-2xl border border-border bg-card p-7 text-center">
+
+                        {/* Animated Icon */}
+                        <div
+                            className={`result-icon mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full ${isVerified
+                                ? "bg-green-500/10 text-green-500"
+                                : "bg-red-500/10 text-red-500"
+                                }`}
+                        >
+                            {isVerified ? (
+                                <CheckCircle2
+                                    size={38}
+                                    strokeWidth={2}
+                                    className="draw-check"
+                                />
+                            ) : (
+                                <XCircle size={38} strokeWidth={2} />
+                            )}
+                        </div>
+
+                        {/* Animated Heading and Message */}
+                        <div className="result-content">
+                            <h3
+                                id="verification-result-title"
+                                className="text-xl font-bold"
+                            >
+                                {isVerified
+                                    ? "Verification Successful"
+                                    : "Verification Failed"}
+                            </h3>
+
+                            <p className="mt-3 text-sm leading-6 text-muted-foreground">
+                                {message}
+                            </p>
+                        </div>
+
+                        {/* Animated Button */}
+                        <div className="result-button">
+                            <button
+                                type="button"
+                                onClick={() => setShowResult(false)}
+                                className="mt-6 h-11 w-full rounded-full bg-primary px-5 font-semibold text-primary-foreground transition duration-200 hover:scale-[1.02] hover:opacity-90 active:scale-[0.98]"
+                            >
+                                {isVerified ? "Continue" : "Try Again"}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </main>
     );
 }
