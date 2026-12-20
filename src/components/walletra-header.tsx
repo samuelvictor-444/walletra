@@ -14,7 +14,7 @@ const navLinks = [
 export function WalletraHeader({
   backTo,
 }: {
-  backTo?: "/" | "/connect" | "/hot-wallets";
+  backTo?: "/" | "/connect" | "/hot-wallets" | "/cold-wallets";
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   return (
@@ -38,7 +38,7 @@ export function WalletraHeader({
           <>
             <nav className="desktop-nav" aria-label="Main navigation">
               {navLinks.map((item) => (
-              <a key={item.label} href={item.href} className="nav-link">{item.label}</a>
+                <a key={item.label} href={item.href} className="nav-link">{item.label}</a>
               ))}
             </nav>
             <div className="header-actions">
