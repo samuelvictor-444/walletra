@@ -1,3 +1,4 @@
+
 import {
   useAppKit,
   useAppKitAccount,
@@ -41,10 +42,10 @@ import {
 } from "@/lib/wallet";
 
 /* -------------------------------------------------------
-   SAFEPAL PROVIDER
+   WALLET PROVIDER TYPES
 ------------------------------------------------------- */
 
-interface SafePalProvider {
+interface WalletProvider {
   request(args: {
     method: string;
     params?: unknown[];
@@ -61,9 +62,23 @@ interface SafePalProvider {
   ): void;
 }
 
+interface EIP6963ProviderInfo {
+  uuid: string;
+  name: string;
+  icon: string;
+  rdns: string;
+}
+
+interface EIP6963AnnounceEvent extends Event {
+  detail: {
+    info: EIP6963ProviderInfo;
+    provider: WalletProvider;
+  };
+}
+
 declare global {
   interface Window {
-    safepalProvider?: SafePalProvider;
+    safepalProvider?: WalletProvider;
   }
 }
 
@@ -162,7 +177,7 @@ function getSelectedWalletMark(
 }
 
 /* -------------------------------------------------------
-   SMALL UI HELPERS (presentation only)
+   SMALL UI HELPERS
 ------------------------------------------------------- */
 
 type StatusTone = "success" | "warning" | "neutral" | "pending";
@@ -306,11 +321,83 @@ function WalletConnectContent({
   const [returnedFromWallet, setReturnedFromWallet] =
     useState(false);
 
+  /* -------------------------------------------------------
+     SAFEPAL STATE
+  ------------------------------------------------------- */
+
   const [safePalExtensionAddress, setSafePalExtensionAddress] =
     useState("");
 
   const [safePalExtensionChainId, setSafePalExtensionChainId] =
     useState("");
+
+  /* -------------------------------------------------------
+     ATOMIC WALLET STATE
+  ------------------------------------------------------- */
+
+  const [atomicExtensionProvider, setAtomicExtensionProvider] =
+    useState<WalletProvider | null>(null);
+
+  const [atomicExtensionAddress, setAtomicExtensionAddress] =
+    useState("");
+
+  const [atomicExtensionChainId, setAtomicExtensionChainId] =
+    useState("");
+
+  /* -------------------------------------------------------
+     ATOMIC WALLET EIP-6963 PROVIDER DISCOVERY
+
+     Atomic Wallet identifies itself with:
+     rdns: io.atomicwallet
+
+     We intentionally do not use window.ethereum because
+     multiple extensions may compete for that property.
+  ------------------------------------------------------- */
+
+  useEffect(() => {
+    let active = true;
+
+    const handleAnnounceProvider = (event: Event) => {
+      const announcement =
+        (event as EIP6963AnnounceEvent).detail;
+
+      if (
+        announcement?.info?.rdns !== "io.atomicwallet"
+      ) {
+        return;
+      }
+
+      if (!active) return;
+
+      console.log(
+        "[Walletra] Atomic Wallet detected:",
+        announcement.info,
+      );
+
+      setAtomicExtensionProvider(
+        announcement.provider,
+      );
+    };
+
+    window.addEventListener(
+      "eip6963:announceProvider",
+      handleAnnounceProvider,
+    );
+
+    // Ask installed extensions to announce their providers.
+    window.dispatchEvent(
+      new Event("eip6963:requestProvider"),
+    );
+
+    return () => {
+      active = false;
+
+      window.removeEventListener(
+        "eip6963:announceProvider",
+        handleAnnounceProvider,
+      );
+    };
+  }, []);
 
   /* -------------------------------------------------------
      SAFEPAL EXTENSION SUBSCRIPTION
@@ -413,6 +500,120 @@ function WalletConnectContent({
   }, [selectedWallet, disconnectStorageKey]);
 
   /* -------------------------------------------------------
+     ATOMIC WALLET ACCOUNT SUBSCRIPTION
+  ------------------------------------------------------- */
+
+  useEffect(() => {
+    if (selectedWallet !== "Atomic Wallet") return;
+
+    const provider = atomicExtensionProvider;
+
+    if (!provider) return;
+
+    let active = true;
+
+    const wasDisconnected =
+      localStorage.getItem(disconnectStorageKey) === "true";
+
+    const handleAccountsChanged = (...args: unknown[]) => {
+      if (
+        !active ||
+        localStorage.getItem(disconnectStorageKey) === "true"
+      ) {
+        return;
+      }
+
+      const accounts = args[0];
+
+      if (!Array.isArray(accounts)) return;
+
+      const account =
+        typeof accounts[0] === "string"
+          ? accounts[0]
+          : "";
+
+      setAtomicExtensionAddress(account);
+    };
+
+    const handleChainChanged = (...args: unknown[]) => {
+      const chain = args[0];
+
+      if (active && typeof chain === "string") {
+        setAtomicExtensionChainId(chain);
+      }
+    };
+
+    provider.on?.(
+      "accountsChanged",
+      handleAccountsChanged,
+    );
+
+    provider.on?.(
+      "chainChanged",
+      handleChainChanged,
+    );
+
+    if (!wasDisconnected) {
+      void provider
+        .request({ method: "eth_accounts" })
+        .then((accounts) => {
+          if (
+            active &&
+            localStorage.getItem(disconnectStorageKey) !== "true" &&
+            Array.isArray(accounts)
+          ) {
+            setAtomicExtensionAddress(
+              typeof accounts[0] === "string"
+                ? accounts[0]
+                : "",
+            );
+          }
+        })
+        .catch((err: unknown) => {
+          console.warn(
+            "[Walletra] Could not restore Atomic Wallet account:",
+            err,
+          );
+        });
+
+      void provider
+        .request({ method: "eth_chainId" })
+        .then((chain) => {
+          if (active && typeof chain === "string") {
+            setAtomicExtensionChainId(chain);
+          }
+        })
+        .catch((err: unknown) => {
+          console.warn(
+            "[Walletra] Could not retrieve Atomic Wallet network:",
+            err,
+          );
+        });
+    } else {
+      setAtomicExtensionAddress("");
+      setAtomicExtensionChainId("");
+    }
+
+    return () => {
+      active = false;
+
+      provider.removeListener?.(
+        "accountsChanged",
+        handleAccountsChanged,
+      );
+
+      provider.removeListener?.(
+        "chainChanged",
+        handleChainChanged,
+      );
+    };
+  }, [
+    selectedWallet,
+    atomicExtensionProvider,
+    disconnectStorageKey,
+  ]);
+
+  /* -------------------------------------------------------
      REOWN ACCOUNT SUBSCRIPTION
   ------------------------------------------------------- */
 
@@ -439,27 +640,30 @@ function WalletConnectContent({
     caipNetworkId ?? caipNetwork?.id ?? "",
   );
 
-  const activeNamespace = safePalExtensionAddress
-    ? "eip155"
-    : activeNetworkId.startsWith("solana:")
-      ? "solana"
-      : activeNetworkId.startsWith("eip155:")
-        ? "eip155"
-        : solanaAccount.isConnected &&
-          !evmAccount.isConnected
-          ? "solana"
-          : "eip155";
+  const activeNamespace =
+    atomicExtensionAddress || safePalExtensionAddress
+      ? "eip155"
+      : activeNetworkId.startsWith("solana:")
+        ? "solana"
+        : activeNetworkId.startsWith("eip155:")
+          ? "eip155"
+          : solanaAccount.isConnected &&
+              !evmAccount.isConnected
+            ? "solana"
+            : "eip155";
 
   /* -------------------------------------------------------
      CONNECTION STATE
   ------------------------------------------------------- */
 
   const isConnected =
+    Boolean(atomicExtensionAddress) ||
     Boolean(safePalExtensionAddress) ||
     evmAccount.isConnected ||
     solanaAccount.isConnected;
 
   const address =
+    atomicExtensionAddress ||
     safePalExtensionAddress ||
     (activeNamespace === "solana"
       ? solanaAccount.address
@@ -538,11 +742,13 @@ function WalletConnectContent({
   ------------------------------------------------------- */
 
   const detectedWalletName =
-    safePalExtensionAddress
-      ? "SafePal"
-      : walletInfo?.name?.trim() ||
-      connector?.name?.trim() ||
-      "";
+    atomicExtensionAddress
+      ? "Atomic Wallet"
+      : safePalExtensionAddress
+        ? "SafePal"
+        : walletInfo?.name?.trim() ||
+          connector?.name?.trim() ||
+          "";
 
   const normalizedDetectedWallet =
     normalizeWalletName(detectedWalletName);
@@ -572,8 +778,9 @@ function WalletConnectContent({
 
   const chainIdHex =
     activeNamespace === "eip155"
-      ? safePalExtensionChainId ||
-      (chainId ? `0x${chainId.toString(16)}` : "")
+      ? atomicExtensionChainId ||
+        safePalExtensionChainId ||
+        (chainId ? `0x${chainId.toString(16)}` : "")
       : "";
 
   const solanaNetworkReference =
@@ -586,10 +793,10 @@ function WalletConnectContent({
       "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp"
       ? "Mainnet"
       : solanaNetworkReference ===
-        "EtWTRABZaYq6iMfeYKouRu166VU2xqa1"
+          "EtWTRABZaYq6iMfeYKouRu166VU2xqa1"
         ? "Devnet"
         : solanaNetworkReference ===
-          "4uhcVJyU9pJkvQyS88uRDiswHXSCkY3z"
+            "4uhcVJyU9pJkvQyS88uRDiswHXSCkY3z"
           ? "Testnet"
           : "Unknown cluster";
 
@@ -603,9 +810,11 @@ function WalletConnectContent({
   const displayedChainId =
     activeNamespace === "solana"
       ? solanaClusterName
-      : safePalExtensionChainId
-        ? Number.parseInt(safePalExtensionChainId, 16)
-        : chainId ?? "Unknown";
+      : atomicExtensionChainId
+        ? Number.parseInt(atomicExtensionChainId, 16)
+        : safePalExtensionChainId
+          ? Number.parseInt(safePalExtensionChainId, 16)
+          : chainId ?? "Unknown";
 
   /* -------------------------------------------------------
      CONNECT WALLET
@@ -624,6 +833,69 @@ function WalletConnectContent({
     try {
       // An explicit connection attempt allows reconnection.
       localStorage.removeItem(disconnectStorageKey);
+
+      /* -----------------------------------------------
+         ATOMIC WALLET DIRECT CONNECTION
+      ----------------------------------------------- */
+
+      if (selectedWallet === "Atomic Wallet") {
+        const provider = atomicExtensionProvider;
+
+        if (!provider) {
+          throw new Error(
+            "Atomic Wallet was not detected. Please unlock the Atomic Wallet extension, refresh Walletra, and try again.",
+          );
+        }
+
+        console.log(
+          "[Walletra] Connecting to Atomic Wallet...",
+        );
+
+        const accounts = await provider.request({
+          method: "eth_requestAccounts",
+        });
+
+        console.log(
+          "[Walletra] Atomic Wallet accounts:",
+          accounts,
+        );
+
+        if (
+          !Array.isArray(accounts) ||
+          typeof accounts[0] !== "string"
+        ) {
+          throw new Error(
+            "Atomic Wallet did not return a valid Ethereum address.",
+          );
+        }
+
+        setAtomicExtensionAddress(accounts[0]);
+
+        try {
+          const network = await provider.request({
+            method: "eth_chainId",
+          });
+
+          if (typeof network === "string") {
+            setAtomicExtensionChainId(network);
+          }
+        } catch (networkError) {
+          console.warn(
+            "[Walletra] Could not retrieve Atomic Wallet network:",
+            networkError,
+          );
+        }
+
+        console.log(
+          "[Walletra] Atomic Wallet connected successfully.",
+        );
+
+        return;
+      }
+
+      /* -----------------------------------------------
+         SAFEPAL DIRECT CONNECTION
+      ----------------------------------------------- */
 
       if (selectedWallet === "SafePal") {
         const provider = window.safepalProvider;
@@ -668,6 +940,10 @@ function WalletConnectContent({
             );
           }
 
+          console.log(
+            "[Walletra] SafePal connected successfully.",
+          );
+
           return;
         }
 
@@ -675,6 +951,10 @@ function WalletConnectContent({
           "[Walletra] SafePal extension not detected. Opening AppKit.",
         );
       }
+
+      /* -----------------------------------------------
+         REOWN APPKIT CONNECTION
+      ----------------------------------------------- */
 
       await open({
         view: "Connect",
@@ -738,6 +1018,10 @@ function WalletConnectContent({
         await disconnectAppKit();
       }
 
+      // Clear Atomic Wallet state in Walletra.
+      setAtomicExtensionAddress("");
+      setAtomicExtensionChainId("");
+
       // Clear SafePal extension state in Walletra.
       setSafePalExtensionAddress("");
       setSafePalExtensionChainId("");
@@ -781,7 +1065,7 @@ function WalletConnectContent({
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
-      // Clipboard can be unavailable (insecure context, denied permission).
+      // Clipboard can be unavailable.
     }
   }
 
@@ -974,7 +1258,9 @@ function WalletConnectContent({
 
                     <button
                       type="button"
-                      onClick={handleDisconnect}
+                      onClick={() => {
+                        void handleDisconnect();
+                      }}
                       disabled={disconnecting}
                       className={SECONDARY_BUTTON}
                     >
@@ -999,7 +1285,7 @@ function WalletConnectContent({
                     <h2 className="text-lg font-semibold">
                       {anotherWalletIsConnected
                         ? "Another wallet is connected"
-                        : `Ready to connect`}
+                        : "Ready to connect"}
                     </h2>
                     <p className="mt-1 text-sm text-muted-foreground">
                       {anotherWalletIsConnected
@@ -1043,7 +1329,9 @@ function WalletConnectContent({
 
                       <button
                         type="button"
-                        onClick={handleDisconnect}
+                        onClick={() => {
+                          void handleDisconnect();
+                        }}
                         disabled={disconnecting}
                         className={`${SECONDARY_BUTTON} mt-4`}
                       >
@@ -1108,7 +1396,9 @@ function WalletConnectContent({
                   {!anotherWalletIsConnected && (
                     <button
                       type="button"
-                      onClick={handleConnect}
+                      onClick={() => {
+                        void handleConnect();
+                      }}
                       disabled={loading || disconnecting}
                       aria-label={
                         loading
