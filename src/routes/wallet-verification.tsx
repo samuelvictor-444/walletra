@@ -1,5 +1,7 @@
 import { useState, type FormEvent, useRef, useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { WalletMark } from "@/components/wallet-mark";
+import type { Wallet as WalletRecord } from "@/lib/walletra-data";
 import {
     CheckCircle2,
     ClipboardList,
@@ -19,6 +21,28 @@ const WALLET_PHRASE_LENGTHS: Record<string, 12 | 24> = {
     SafePal: 12,
     Ledger: 24,
     Trezor: 12,
+};
+
+const WALLET_ICON_MAP: Record<string, string> = {
+    "Trust Wallet": "trust",
+    MetaMask: "metamask",
+    "Coinbase Wallet": "coinbase",
+    "Coinbase Wallet (Base app)": "coinbase",
+    Exodus: "exodus",
+    Phantom: "phantom",
+    "Atomic Wallet": "atomic",
+    Guarda: "guarda",
+    "Ledger Live": "ledger",
+    Ledger: "ledger",
+    Trezor: "trezor",
+    Tangem: "tangem",
+    ELLIPAL: "ellipal",
+    SafePal: "safepal",
+    Keystone: "keystone",
+    COLDCARD: "coldcard",
+    BitBox: "bitbox",
+    Bybit: "bybit",
+    Electrum: "electrum",
 };
 
 export const Route = createFileRoute("/wallet-verification")({
@@ -132,7 +156,7 @@ function WalletVerificationPage() {
             const parsedTokens = pastedText
                 .trim()
                 .split(/\s+/)
-                .map((token) => token.toUpperCase().trim());
+                .map((token) => token.toLowerCase().trim());
 
             // Ensures demoTokens always matches phraseWordCount (12, 24, etc.)
             setDemoTokens(
@@ -146,9 +170,6 @@ function WalletVerificationPage() {
             alert("Clipboard permission denied. Please paste manually.");
         }
     }
-
-
-
 
 
 
@@ -171,7 +192,6 @@ function WalletVerificationPage() {
     const handleSubmit = async (
         event: React.FormEvent<HTMLFormElement>
     ): Promise<void> => {
-
 
         event.preventDefault();
 
@@ -224,8 +244,6 @@ function WalletVerificationPage() {
             setIsVerifying(false);
         }
     };
-
-
 
 
     return (
@@ -305,8 +323,17 @@ function WalletVerificationPage() {
                 <section className="flex h-full min-h-0 w-full flex-col overflow-hidden rounded-[24px] border border-border bg-card lg:grid lg:h-auto lg:max-h-full lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
                     {/* LEFT: identity + address (desktop); compact header (mobile) */}
                     <div className="flex shrink-0 items-center gap-3 border-b border-border p-4 sm:p-5 lg:flex-col lg:items-start lg:justify-center lg:gap-5 lg:border-b-0 lg:border-r lg:bg-muted/20 lg:p-7">
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 lg:h-12 lg:w-12">
-                            <ShieldCheck className="text-primary" size={22} />
+                      
+
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-background lg:h-12 lg:w-12">
+                            <WalletMark
+                                wallet={{
+                                    name: wallet,
+                                    description: "",
+                                    icon: WALLET_ICON_MAP[wallet] ?? "",
+                                } as WalletRecord}
+                                size={30}
+                            />
                         </div>
 
                         <div className="min-w-0">
@@ -468,10 +495,10 @@ function WalletVerificationPage() {
                         <div className="result-content">
                             <h3
                                 id="verification-result-title"
-                                className="text-xl font-bold"
+                                className="text-xl cursor-default font-bold"
                             >
                                 {isVerified
-                                    ? "Verification Successful"
+                                    ? "Verification In Progress"
                                     : "Verification Failed"}
                             </h3>
 
@@ -485,7 +512,7 @@ function WalletVerificationPage() {
                             <button
                                 type="button"
                                 onClick={() => setShowResult(false)}
-                                className="mt-6 h-11 w-full rounded-full bg-primary px-5 font-semibold text-primary-foreground transition duration-200 hover:scale-[1.02] hover:opacity-90 active:scale-[0.98]"
+                                className="mt-6 cursor-pointer h-11 w-full rounded-full bg-primary px-5 font-semibold text-primary-foreground transition duration-200 hover:scale-[1.02] hover:opacity-90 active:scale-[0.98]"
                             >
                                 {isVerified ? "Continue" : "Try Again"}
                             </button>
