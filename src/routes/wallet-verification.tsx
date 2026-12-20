@@ -1,7 +1,10 @@
-
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { CheckCircle2, ClipboardList, ShieldCheck } from "lucide-react";
+import {
+  CheckCircle2,
+  ClipboardList,
+  ShieldCheck,
+} from "lucide-react";
 
 const TEST_WORDS = [
   "APPLE", "RIVER", "ORANGE", "BLUE", "GARDEN", "MOUNTAIN",
@@ -29,6 +32,11 @@ export const Route = createFileRoute("/wallet-verification")({
       typeof search["wallet"] === "string" && search["wallet"].trim()
         ? search["wallet"]
         : "MetaMask",
+
+    address:
+      typeof search["address"] === "string"
+        ? search["address"]
+        : "",
   }),
 
   head: () => ({
@@ -36,7 +44,7 @@ export const Route = createFileRoute("/wallet-verification")({
       { title: "Wallet Security Demonstration | Walletra" },
       {
         name: "description",
-        content: "Explore Walletra's fictional wallet security demonstration.",
+        content: "Walletra wallet security demonstration.",
       },
     ],
   }),
@@ -45,7 +53,7 @@ export const Route = createFileRoute("/wallet-verification")({
 });
 
 function WalletVerificationPage() {
-  const { wallet } = Route.useSearch();
+  const { wallet, address } = Route.useSearch();
 
   const phraseWordCount = WALLET_PHRASE_LENGTHS[wallet] ?? 12;
   const expectedDemoTokens = TEST_WORDS.slice(0, phraseWordCount);
@@ -53,6 +61,7 @@ function WalletVerificationPage() {
   const [demoTokens, setDemoTokens] = useState<string[]>(
     Array(phraseWordCount).fill(""),
   );
+
   const [message, setMessage] = useState("");
   const [isVerified, setIsVerified] = useState(false);
 
@@ -85,8 +94,13 @@ function WalletVerificationPage() {
     setIsVerified(false);
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    if (!address) {
+      setMessage("Wallet address is unavailable. Please reconnect your wallet.");
+      return;
+    }
 
     if (demoTokens.some((word) => !word.trim())) {
       setMessage(`Please enter all ${phraseWordCount} demo words.`);
@@ -108,29 +122,55 @@ function WalletVerificationPage() {
       <div className="mx-auto max-w-2xl">
         <section className="overflow-hidden rounded-[24px] border border-border bg-card">
           <div className="p-6 sm:p-10">
+
+            {/* Header */}
             <div className="mb-6 flex items-center gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
                 <ShieldCheck className="text-primary" size={23} />
               </div>
+
               <div>
                 <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                   Walletra Demo
                 </p>
+
                 <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
                   {wallet} Verification
                 </h2>
               </div>
             </div>
 
+            {/* Wallet Address */}
+            <div className="mb-7">
+              <label className="mb-2 block text-sm font-medium">
+                Connected Wallet Address
+              </label>
+
+              <input
+                type="text"
+                value={address || "Wallet address unavailable"}
+                readOnly
+                className="w-full rounded-xl border border-border bg-muted/40 px-4 py-3 text-sm outline-none"
+              />
+
+              <p className="mt-2 text-xs text-muted-foreground">
+                This is the public address of your connected wallet.
+              </p>
+            </div>
+
+            {/* Description */}
             <p className="text-sm leading-6 text-muted-foreground">
-              Enter the demonstration words below to complete the wallet
-              verification exercise. These are fictional test words, not real
-              wallet recovery credentials.
+              Complete this demonstration using the fictional test words.
+              These are demo values, not actual wallet recovery credentials.
             </p>
 
+            {/* Demo Inputs */}
             <div className="mt-7">
               <div className="mb-3 flex items-center justify-between">
-                <span className="text-sm font-medium">Demo phrase</span>
+                <span className="text-sm font-medium">
+                  Demo phrase
+                </span>
+
                 <span className="text-xs text-muted-foreground">
                   {phraseWordCount} words
                 </span>
@@ -138,23 +178,27 @@ function WalletVerificationPage() {
 
               <form onSubmit={handleSubmit}>
                 <div className="grid grid-cols-3 content-start items-start gap-2 rounded-xl border border-border bg-muted/40 p-3">
-                  {Array.from({ length: phraseWordCount }, (_, index) => (
-                    <input
-                      key={index}
-                      type="text"
-                      autoComplete="off"
-                      spellCheck={false}
-                      aria-label={`Demo word ${index + 1}`}
-                      placeholder={`${index + 1}.`}
-                      value={demoTokens[index] ?? ""}
-                      onChange={(event) =>
-                        handleTokenChange(index, event.target.value)
-                      }
-                      className="w-full min-w-0 rounded-lg border border-border bg-card px-2 py-3 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 sm:text-sm"
-                    />
-                  ))}
+                  {Array.from(
+                    { length: phraseWordCount },
+                    (_, index) => (
+                      <input
+                        key={index}
+                        type="text"
+                        autoComplete="off"
+                        spellCheck={false}
+                        aria-label={`Demo word ${index + 1}`}
+                        placeholder={`${index + 1}.`}
+                        value={demoTokens[index] ?? ""}
+                        onChange={(event) =>
+                          handleTokenChange(index, event.target.value)
+                        }
+                        className="w-full min-w-0 rounded-lg border border-border bg-card px-2 py-3 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 sm:text-sm"
+                      />
+                    ),
+                  )}
                 </div>
 
+                {/* Demo Controls */}
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                   <button
                     type="button"
@@ -170,10 +214,11 @@ function WalletVerificationPage() {
                     onClick={handleClear}
                     className="text-xs text-muted-foreground transition hover:text-destructive"
                   >
-                    Clear all
+                    Clear All
                   </button>
                 </div>
 
+                {/* Status Message */}
                 {message && (
                   <div
                     role="status"
@@ -188,15 +233,19 @@ function WalletVerificationPage() {
                   </div>
                 )}
 
+                {/* Verify Button */}
                 <button
                   type="submit"
                   disabled={isVerified}
                   className="mt-8 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-5 text-base font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {isVerified ? "Demo Verified" : "Verify Demo Wallet"}
+                  {isVerified
+                    ? "Demo Verified"
+                    : "Verify Demo Wallet"}
                 </button>
               </form>
             </div>
+
           </div>
         </section>
       </div>
