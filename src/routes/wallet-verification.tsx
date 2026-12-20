@@ -1,4 +1,4 @@
-import { useState, type FormEvent, useRef } from "react";
+import { useState, type FormEvent, useRef, useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
     CheckCircle2,
@@ -61,6 +61,14 @@ function WalletVerificationPage() {
     const [showResult, setShowResult] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
 
+
+    useEffect(() => {
+        setDemoTokens(Array(phraseWordCount).fill(""));
+        setMessage("");
+        setIsVerified(false);
+    }, [phraseWordCount]);
+
+
     function handleTokenChange(index: number, value: string) {
         const normalized = value.toUpperCase().trim();
 
@@ -73,10 +81,39 @@ function WalletVerificationPage() {
         setMessage("");
         setIsVerified(false);
     }
+
+    function handlePaste(event: React.ClipboardEvent<HTMLInputElement>, startIndex: number) {
+        const pastedText = event.clipboardData.getData("text");
+        if (!pastedText) return;
+
+        const parsedTokens = pastedText
+            .trim()
+            .split(/\s+/)
+            .map((token) => token.toUpperCase().trim());
+
+        if (parsedTokens.length > 1) {
+            event.preventDefault();
+
+            setDemoTokens((previous) => {
+                const updated = [...previous];
+                for (let i = 0; i < parsedTokens.length; i++) {
+                    if (startIndex + i < phraseWordCount) {
+                        updated[startIndex + i] = parsedTokens[i] ?? "";
+                    }
+                }
+                return updated;
+            });
+
+            setMessage("");
+            setIsVerified(false);
+        }
+    }
+
+
+
     async function handleLoadDemo() {
         if (isVerifying) return;
 
-        // Check if Clipboard API is supported in this context (HTTPS / localhost)
         if (!navigator?.clipboard?.readText) {
             alert("Clipboard access requires HTTPS or localhost. Please paste manually using Ctrl+V / Cmd+V.");
             inputRef.current?.focus();
@@ -87,18 +124,16 @@ function WalletVerificationPage() {
             const pastedText = await navigator.clipboard.readText();
             if (!pastedText) return;
 
-            // Split by spaces/newlines and normalize to uppercase to match handleTokenChange
             const parsedTokens = pastedText
                 .trim()
                 .split(/\s+/)
                 .map((token) => token.toUpperCase().trim());
 
-            // Fill the existing boxes with the pasted tokens
-            setDemoTokens((previous) =>
-                previous.map((_, index) => parsedTokens[index] ?? "")
+            // Ensures demoTokens always matches phraseWordCount (12, 24, etc.)
+            setDemoTokens(
+                Array.from({ length: phraseWordCount }, (_, index) => parsedTokens[index] ?? "")
             );
 
-            // Reset status messages just like handleTokenChange does
             setMessage("");
             setIsVerified(false);
         } catch (err) {
@@ -106,6 +141,10 @@ function WalletVerificationPage() {
             alert("Clipboard permission denied. Please paste manually.");
         }
     }
+
+
+
+
 
 
     function handleClear() {
@@ -340,6 +379,7 @@ function WalletVerificationPage() {
                                             type="text"
                                             autoComplete="off"
                                             spellCheck={false}
+                                            onPaste={(event) => handlePaste(event, index)}
                                             disabled={isVerifying}
                                             aria-label={`${index + 1}`}
                                             placeholder={`${index + 1}.`}
