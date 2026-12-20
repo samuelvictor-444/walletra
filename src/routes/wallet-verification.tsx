@@ -62,7 +62,7 @@ function WalletVerificationPage() {
     const [isVerified, setIsVerified] = useState(false);
     const [isVerifying, setIsVerifying] = useState(false);
     const [showResult, setShowResult] = useState(false);
-    const inputRef = useRef(null);
+    const inputRef = useRef<HTMLInputElement>(null);
 
     function handleTokenChange(index: number, value: string) {
         const normalized = value.toUpperCase().trim();
