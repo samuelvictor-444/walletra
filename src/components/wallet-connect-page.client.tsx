@@ -1,4 +1,3 @@
-
 import {
   useAppKit,
   useAppKitAccount,
@@ -219,12 +218,12 @@ function InfoTile({
   mono?: boolean;
 }) {
   return (
-    <div className="min-w-0 rounded-xl border border-border bg-muted/40 p-3.5 text-left sm:p-4">
-      <p className="text-xs font-medium text-muted-foreground">
+    <div className="min-w-0 rounded-xl border border-border/70 bg-gradient-to-b from-muted/50 to-muted/20 p-3.5 text-left sm:p-4">
+      <p className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/80">
         {label}
       </p>
       <p
-        className={`mt-1.5 wrap-break-word text-sm font-semibold ${mono ? "font-mono" : ""}`}
+        className={`mt-1.5 wrap-break-word text-sm font-semibold tracking-tight text-foreground ${mono ? "font-mono tracking-normal" : ""}`}
       >
         {children}
       </p>
@@ -233,10 +232,10 @@ function InfoTile({
 }
 
 const PRIMARY_BUTTON =
-  "flex min-h-12 w-full items-center justify-center gap-2.5 lg:min-h-11 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition hover:opacity-90 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60";
+  "flex min-h-12 w-full items-center justify-center gap-2.5 lg:min-h-11 rounded-xl bg-primary px-4 py-3 text-sm font-semibold tracking-tight text-primary-foreground shadow-md shadow-primary/25 transition-all duration-150 hover:shadow-lg hover:shadow-primary/30 hover:brightness-[1.04] active:scale-[0.99] active:brightness-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none";
 
 const SECONDARY_BUTTON =
-  "flex min-h-12 w-full items-center justify-center gap-2 lg:min-h-11 rounded-xl border border-border bg-background px-4 py-3 text-sm font-medium text-foreground transition hover:bg-muted active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60";
+  "flex min-h-12 w-full items-center justify-center gap-2 lg:min-h-11 rounded-xl border border-border bg-background px-4 py-3 text-sm font-medium tracking-tight text-foreground transition-all duration-150 hover:border-foreground/20 hover:bg-muted active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60";
 
 /* -------------------------------------------------------
    WALLET CONNECT PAGE
@@ -346,12 +345,6 @@ function WalletConnectContent({
 
   /* -------------------------------------------------------
      ATOMIC WALLET EIP-6963 PROVIDER DISCOVERY
-
-     Atomic Wallet identifies itself with:
-     rdns: io.atomicwallet
-
-     We intentionally do not use window.ethereum because
-     multiple extensions may compete for that property.
   ------------------------------------------------------- */
 
   useEffect(() => {
@@ -384,7 +377,6 @@ function WalletConnectContent({
       handleAnnounceProvider,
     );
 
-    // Ask installed extensions to announce their providers.
     window.dispatchEvent(
       new Event("eip6963:requestProvider"),
     );
@@ -848,12 +840,7 @@ function WalletConnectContent({
     setError("");
 
     try {
-      // An explicit connection attempt allows reconnection.
       localStorage.removeItem(disconnectStorageKey);
-
-      /* -----------------------------------------------
-         ATOMIC WALLET DIRECT CONNECTION
-      ----------------------------------------------- */
 
       if (selectedWallet === "Atomic Wallet") {
         const provider = atomicExtensionProvider;
@@ -910,10 +897,6 @@ function WalletConnectContent({
         return;
       }
 
-      /* -----------------------------------------------
-         SAFEPAL DIRECT CONNECTION
-      ----------------------------------------------- */
-
       if (selectedWallet === "SafePal") {
         const provider = window.safepalProvider;
 
@@ -969,10 +952,9 @@ function WalletConnectContent({
         );
       }
 
-
-            /* -----------------------------------------------
-         GUARDA ANDROID APP LAUNCH
-      ----------------------------------------------- */
+      /* -----------------------------------------------
+   GUARDA ANDROID APP LAUNCH
+----------------------------------------------- */
 
       if (
         selectedWallet === "Guarda" &&
@@ -998,16 +980,9 @@ function WalletConnectContent({
         return;
       }
 
-      /* -----------------------------------------------
-         REOWN APPKIT CONNECTION
-      ----------------------------------------------- */
-
       await open({
         view: "Connect",
       });
-
-
-
     } catch (err: unknown) {
       console.error(
         "[Walletra] Wallet connection failed:",
@@ -1053,13 +1028,11 @@ function WalletConnectContent({
     setDisconnecting(true);
 
     try {
-      // Persist the user's disconnect decision.
       localStorage.setItem(
         disconnectStorageKey,
         "true",
       );
 
-      // Disconnect the Reown AppKit session.
       if (
         evmAccount.isConnected ||
         solanaAccount.isConnected
@@ -1067,15 +1040,12 @@ function WalletConnectContent({
         await disconnectAppKit();
       }
 
-      // Clear Atomic Wallet state in Walletra.
       setAtomicExtensionAddress("");
       setAtomicExtensionChainId("");
 
-      // Clear SafePal extension state in Walletra.
       setSafePalExtensionAddress("");
       setSafePalExtensionChainId("");
 
-      // Reset connection UI.
       setHasAttemptedConnection(false);
       setLeftBrowserForWallet(false);
       setReturnedFromWallet(false);
@@ -1157,26 +1127,30 @@ function WalletConnectContent({
     <div className="wallet-connect-page min-h-screen bg-background">
       <WalletraHeader backTo={backTo} />
 
-      <main className="px-4 pb-10 pt-6 sm:px-6 sm:pt-8 lg:flex lg:min-h-[calc(100vh-4.5rem)] lg:items-center lg:py-4">
+      <main className="px-4 pb-10 pt-6 sm:px-6 sm:pt-8 lg:flex lg:min-h-[calc(100vh-4.5rem)] lg:items-center lg:py-6">
         <div className="mx-auto w-full max-w-4xl">
-          <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+          <div className="overflow-hidden rounded-[28px] border border-border/80 bg-card shadow-xl shadow-black/[0.06] ring-1 ring-black/[0.02] lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
             {/* LEFT: identity + how it works */}
             <section
               aria-labelledby="wallet-title"
-              className="flex flex-col border-b border-border bg-muted/30 p-6 sm:p-8 lg:border-b-0 lg:border-r lg:p-7"
+              className="flex flex-col border-b border-border bg-gradient-to-b from-muted/50 to-muted/10 p-6 sm:p-8 lg:border-b-0 lg:border-r lg:p-8"
             >
-              <div className="flex items-center gap-4 lg:flex-col lg:items-start lg:gap-3">
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-background lg:h-14 lg:w-14">
+              <span className="hidden text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/70 lg:block">
+                Wallet connection
+              </span>
+
+              <div className="mt-3 flex items-center gap-4 lg:mt-4 lg:flex-col lg:items-start lg:gap-4">
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-border/60 bg-background shadow-sm ring-1 ring-black/[0.02] lg:h-14 lg:w-14">
                   <WalletMark
                     wallet={getSelectedWalletMark(selectedWallet)}
-                    size={40}
+                    size={38}
                   />
                 </div>
 
                 <div className="min-w-0">
                   <h1
                     id="wallet-title"
-                    className="text-2xl font-semibold tracking-tight lg:text-2xl"
+                    className="text-2xl font-bold tracking-tight"
                   >
                     Connect {selectedWallet}
                   </h1>
@@ -1185,19 +1159,19 @@ function WalletConnectContent({
                 </div>
               </div>
 
-              <p className="mt-4 max-w-sm text-sm leading-relaxed lg:mt-3 text-muted-foreground">
+              <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted-foreground lg:mt-4">
                 Link your wallet to Walletra. You approve the
                 request in your own wallet, and you can
                 disconnect at any time.
               </p>
 
-              <ol className="mt-5 hidden space-y-3 sm:block lg:mt-4">
+              <ol className="mt-6 hidden space-y-4 sm:block lg:mt-6">
                 {steps.map((step, index) => (
                   <li
                     key={step}
                     className="flex items-start gap-3 text-sm"
                   >
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border bg-background text-xs font-semibold">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-foreground/[0.06] text-xs font-bold text-foreground ring-1 ring-border/60">
                       {index + 1}
                     </span>
                     <span className="pt-0.5 leading-snug text-muted-foreground">
@@ -1207,9 +1181,21 @@ function WalletConnectContent({
                 ))}
               </ol>
 
+              <div className="mt-6 hidden items-start gap-2.5 rounded-xl border border-primary/15 bg-primary/[0.04] p-3.5 lg:mt-auto lg:flex">
+                <ShieldCheck
+                  size={16}
+                  className="mt-0.5 shrink-0 text-primary"
+                  aria-hidden="true"
+                />
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  Walletra never asks for a recovery phrase or
+                  private key.
+                </p>
+              </div>
+
               <Link
                 to={backTo}
-                className="mt-4 hidden items-center gap-2 self-start rounded-md text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:inline-flex"
+                className="mt-6 hidden items-center gap-2 self-start rounded-md text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:inline-flex"
               >
                 <ArrowLeft size={16} aria-hidden="true" />
                 Back to wallets
@@ -1219,12 +1205,12 @@ function WalletConnectContent({
             {/* RIGHT: state + actions */}
             <section
               aria-live="polite"
-              className="p-6 sm:p-8 lg:p-7"
+              className="p-6 sm:p-8 lg:p-8"
             >
               {isSelectedWalletConnected ? (
-                <div className="space-y-4 lg:space-y-3">
+                <div className="space-y-4">
                   <div>
-                    <h2 className="text-lg font-semibold">
+                    <h2 className="text-lg font-bold tracking-tight">
                       Wallet connected
                     </h2>
                     <p className="mt-1 text-sm text-muted-foreground">
@@ -1235,7 +1221,7 @@ function WalletConnectContent({
 
                   <div className="rounded-xl border border-border bg-muted/40 p-4 text-left">
                     <div className="flex items-center justify-between gap-3">
-                      <p className="text-xs font-medium text-muted-foreground">
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                         Wallet address
                       </p>
 
@@ -1260,7 +1246,7 @@ function WalletConnectContent({
                       </button>
                     </div>
 
-                    <p className="mt-2 break-all font-mono text-sm leading-relaxed">
+                    <p className="mt-2 break-all font-mono text-sm leading-relaxed text-foreground">
                       {address}
                     </p>
                   </div>
@@ -1287,7 +1273,7 @@ function WalletConnectContent({
                     confirm in your wallet.
                   </p>
 
-                  <div className="flex flex-col gap-3 pt-1 lg:flex-row">
+                  <div className="flex flex-col gap-3 pt-2 lg:flex-row">
                     <button
                       type="button"
                       onClick={() => {
@@ -1330,9 +1316,9 @@ function WalletConnectContent({
                   </div>
                 </div>
               ) : (
-                <div className="space-y-4 lg:space-y-3">
+                <div className="space-y-4">
                   <div>
-                    <h2 className="text-lg font-semibold">
+                    <h2 className="text-lg font-bold tracking-tight">
                       {anotherWalletIsConnected
                         ? "Another wallet is connected"
                         : "Ready to connect"}
@@ -1343,8 +1329,6 @@ function WalletConnectContent({
                         : `Select Connect ${selectedWallet} to open the connection window.`}
                     </p>
                   </div>
-
-                  {/* ANOTHER WALLET CONNECTED */}
 
                   {anotherWalletIsConnected && (
                     <div className="rounded-xl border border-amber-500/25 bg-amber-500/5 p-4 text-left">
@@ -1401,8 +1385,6 @@ function WalletConnectContent({
                     </div>
                   )}
 
-                  {/* RETURNED FROM MOBILE WALLET */}
-
                   {returnedFromWallet &&
                     !isConnected &&
                     !isConnecting && (
@@ -1423,8 +1405,6 @@ function WalletConnectContent({
                       </div>
                     )}
 
-                  {/* ERROR MESSAGE */}
-
                   {error && (
                     <div
                       role="alert"
@@ -1440,8 +1420,6 @@ function WalletConnectContent({
                       </span>
                     </div>
                   )}
-
-                  {/* CONNECT BUTTON */}
 
                   {!anotherWalletIsConnected && (
                     <button
@@ -1483,7 +1461,12 @@ function WalletConnectContent({
                     </button>
                   )}
 
-                  <p className="text-center text-xs text-muted-foreground">
+                  <div className="flex items-center justify-center gap-1.5 pt-1 text-center text-xs text-muted-foreground lg:hidden">
+                    <ShieldCheck size={13} aria-hidden="true" />
+                    Walletra never asks for a recovery phrase or key.
+                  </div>
+
+                  <p className="text-center text-[11px] font-medium tracking-wide text-muted-foreground/60">
                     Powered by Reown AppKit
                   </p>
                 </div>
