@@ -31,7 +31,6 @@ import {
   LoaderCircle,
   ShieldCheck,
 } from "lucide-react";
-
 import { WalletraHeader } from "@/components/walletra-header";
 
 import {
@@ -897,6 +896,26 @@ function WalletConnectContent({
         return;
       }
 
+      /* -----------------------------------------------
+         LEDGER WALLET MOBILE / WALLETCONNECT
+      ----------------------------------------------- */
+
+      if (selectedWallet === "Ledger") {
+        console.log(
+          "[Walletra] Starting Ledger Wallet connection through Reown WalletConnect...",
+        );
+
+        // Reown handles the WalletConnect session and wallet-specific
+        // mobile handoff. On mobile, choose Ledger in the wallet list;
+        // Ledger Wallet should open to review the connection request.
+        // On desktop, use the WalletConnect QR flow.
+        await open({
+          view: "Connect",
+        });
+
+        return;
+      }
+
       if (selectedWallet === "SafePal") {
         const provider = window.safepalProvider;
 
@@ -952,37 +971,10 @@ function WalletConnectContent({
         );
       }
 
-      /* -----------------------------------------------
-   GUARDA ANDROID APP LAUNCH
------------------------------------------------ */
-
-      if (
-        selectedWallet === "Guarda" &&
-        /Android/i.test(navigator.userAgent)
-      ) {
-        console.log(
-          "[Walletra] Attempting to launch Guarda Android...",
-        );
-
-        const guardaIntent =
-          "intent:#Intent;" +
-          "action=android.intent.action.MAIN;" +
-          "category=android.intent.category.LAUNCHER;" +
-          "package=com.crypto.multiwallet;" +
-          "end";
-
-        window.location.href = guardaIntent;
-
-        setError(
-          "Opening Guarda. If it opens, use its WalletConnect section to connect to Walletra.",
-        );
-
-        return;
-      }
-
       await open({
         view: "Connect",
       });
+
     } catch (err: unknown) {
       console.error(
         "[Walletra] Wallet connection failed:",
@@ -1117,11 +1109,18 @@ function WalletConnectContent({
     <StatusPill tone="neutral">Not connected</StatusPill>
   );
 
-  const steps = [
-    "Choose how to connect in the window that opens.",
-    "Approve the request inside your wallet.",
-    "Come back here to verify your wallet.",
-  ];
+  const steps =
+    selectedWallet === "Ledger"
+      ? [
+          "Choose Ledger from the wallet list in the Reown connection window.",
+          "On mobile, Ledger Wallet should open so you can select an account and review the request.",
+          "Approve the connection in Ledger Wallet, then return here to verify your wallet.",
+        ]
+      : [
+          "Choose how to connect in the window that opens.",
+          "Approve the request inside your wallet.",
+          "Come back here to verify your wallet.",
+        ];
 
   return (
     <div className="wallet-connect-page min-h-screen bg-background">
@@ -1314,7 +1313,9 @@ function WalletConnectContent({
                     <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
                       {anotherWalletIsConnected
                         ? "Disconnect it before connecting a different wallet."
-                        : `Select Connect ${selectedWallet} to open the connection window.`}
+                        : selectedWallet === "Ledger"
+                          ? "Select Connect Ledger, then choose Ledger in the Reown wallet list. On mobile, Ledger Wallet should open for approval."
+                          : `Select Connect ${selectedWallet} to open the connection window.`}
                     </p>
                   </div>
 
