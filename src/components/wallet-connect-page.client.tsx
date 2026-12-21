@@ -648,7 +648,7 @@ function WalletConnectContent({
         : activeNetworkId.startsWith("eip155:")
           ? "eip155"
           : solanaAccount.isConnected &&
-              !evmAccount.isConnected
+            !evmAccount.isConnected
             ? "solana"
             : "eip155";
 
@@ -747,8 +747,8 @@ function WalletConnectContent({
       : safePalExtensionAddress
         ? "SafePal"
         : walletInfo?.name?.trim() ||
-          connector?.name?.trim() ||
-          "";
+        connector?.name?.trim() ||
+        "";
 
   const normalizedDetectedWallet =
     normalizeWalletName(detectedWalletName);
@@ -779,8 +779,8 @@ function WalletConnectContent({
   const chainIdHex =
     activeNamespace === "eip155"
       ? atomicExtensionChainId ||
-        safePalExtensionChainId ||
-        (chainId ? `0x${chainId.toString(16)}` : "")
+      safePalExtensionChainId ||
+      (chainId ? `0x${chainId.toString(16)}` : "")
       : "";
 
   const solanaNetworkReference =
@@ -793,10 +793,10 @@ function WalletConnectContent({
       "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp"
       ? "Mainnet"
       : solanaNetworkReference ===
-          "EtWTRABZaYq6iMfeYKouRu166VU2xqa1"
+        "EtWTRABZaYq6iMfeYKouRu166VU2xqa1"
         ? "Devnet"
         : solanaNetworkReference ===
-            "4uhcVJyU9pJkvQyS88uRDiswHXSCkY3z"
+          "4uhcVJyU9pJkvQyS88uRDiswHXSCkY3z"
           ? "Testnet"
           : "Unknown cluster";
 
@@ -1117,7 +1117,7 @@ function WalletConnectContent({
               className="flex flex-col border-b border-border bg-muted/30 p-6 sm:p-8 lg:border-b-0 lg:border-r lg:p-7"
             >
               <div className="flex items-center gap-4 lg:flex-col lg:items-start lg:gap-3">
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-border bg-background shadow-sm lg:h-14 lg:w-14">
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-background lg:h-14 lg:w-14">
                   <WalletMark
                     wallet={getSelectedWalletMark(selectedWallet)}
                     size={40}
