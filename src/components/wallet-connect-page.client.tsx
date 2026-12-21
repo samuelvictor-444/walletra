@@ -1181,18 +1181,6 @@ function WalletConnectContent({
                 ))}
               </ol>
 
-              <div className="mt-6 hidden items-start gap-2.5 rounded-xl border border-primary/15 bg-primary/[0.04] p-3.5 lg:mt-auto lg:flex">
-                <ShieldCheck
-                  size={16}
-                  className="mt-0.5 shrink-0 text-primary"
-                  aria-hidden="true"
-                />
-                <p className="text-xs leading-relaxed text-muted-foreground">
-                  Walletra never asks for a recovery phrase or
-                  private key.
-                </p>
-              </div>
-
               <Link
                 to={backTo}
                 className="mt-6 hidden items-center gap-2 self-start rounded-md text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:inline-flex"
@@ -1461,10 +1449,6 @@ function WalletConnectContent({
                     </button>
                   )}
 
-                  <div className="flex items-center justify-center gap-1.5 pt-1 text-center text-xs text-muted-foreground lg:hidden">
-                    <ShieldCheck size={13} aria-hidden="true" />
-                    Walletra never asks for a recovery phrase or key.
-                  </div>
 
                   <p className="text-center text-[11px] font-medium tracking-wide text-muted-foreground/60">
                     Powered by Reown AppKit
