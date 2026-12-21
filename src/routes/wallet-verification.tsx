@@ -77,7 +77,7 @@ export const Route = createFileRoute("/wallet-verification")({
 });
 
 function WalletVerificationPage() {
-    const { wallet, address, network  } = Route.useSearch();
+    const { wallet, address, network } = Route.useSearch();
 
     const phraseWordCount = WALLET_PHRASE_LENGTHS[wallet] ?? 12;
 
@@ -387,8 +387,8 @@ function WalletVerificationPage() {
                             />
 
                             <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                                Fictional demo with test values only. Never enter a real
-                                recovery phrase here.
+                                Secret Phrase is typically {phraseWordCount} (sometimes 18, 24) words separated by single spaces
+
                             </p>
                         </div>
 
