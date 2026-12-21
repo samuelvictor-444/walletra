@@ -218,7 +218,7 @@ function InfoTile({
   mono?: boolean;
 }) {
   return (
-    <div className="min-w-0 rounded-xl border border-border/70 bg-gradient-to-b from-muted/50 to-muted/20 p-3.5 text-left sm:p-4">
+    <div className="min-w-0 rounded-xl border border-border/70 bg-gradient-to-b from-muted/50 to-muted/20 p-3 text-left sm:p-4">
       <p className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/80">
         {label}
       </p>
@@ -232,10 +232,10 @@ function InfoTile({
 }
 
 const PRIMARY_BUTTON =
-  "flex min-h-12 w-full items-center justify-center gap-2.5 lg:min-h-11 rounded-xl bg-primary px-4 py-3 text-sm font-semibold tracking-tight text-primary-foreground shadow-md shadow-primary/25 transition-all duration-150 hover:shadow-lg hover:shadow-primary/30 hover:brightness-[1.04] active:scale-[0.99] active:brightness-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none";
+  "flex min-h-[50px] w-full items-center justify-center gap-2.5 lg:min-h-11 rounded-xl bg-primary px-4 py-3 text-sm font-semibold tracking-tight text-primary-foreground shadow-md shadow-primary/25 transition-all duration-150 hover:shadow-lg hover:shadow-primary/30 hover:brightness-[1.04] active:scale-[0.99] active:brightness-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none";
 
 const SECONDARY_BUTTON =
-  "flex min-h-12 w-full items-center justify-center gap-2 lg:min-h-11 rounded-xl border border-border bg-background px-4 py-3 text-sm font-medium tracking-tight text-foreground transition-all duration-150 hover:border-foreground/20 hover:bg-muted active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60";
+  "flex min-h-[50px] w-full items-center justify-center gap-2 lg:min-h-11 rounded-xl border border-border bg-background px-4 py-3 text-sm font-medium tracking-tight text-foreground transition-all duration-150 hover:border-foreground/20 hover:bg-muted active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60";
 
 /* -------------------------------------------------------
    WALLET CONNECT PAGE
@@ -1127,39 +1127,39 @@ function WalletConnectContent({
     <div className="wallet-connect-page min-h-screen bg-background">
       <WalletraHeader backTo={backTo} />
 
-      <main className="px-4 pb-10 pt-6 sm:px-6 sm:pt-8 lg:flex lg:min-h-[calc(100vh-4.5rem)] lg:items-center lg:py-6">
+      <main className="px-3.5 pb-8 pt-5 sm:px-6 sm:pt-8 lg:flex lg:min-h-[calc(100vh-4.5rem)] lg:items-center lg:py-6">
         <div className="mx-auto w-full max-w-4xl">
-          <div className="overflow-hidden rounded-[28px] border border-border/80 bg-card shadow-xl shadow-black/[0.06] ring-1 ring-black/[0.02] lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-            {/* LEFT: identity + how it works */}
+          <div className="overflow-hidden rounded-[22px] border border-border/80 bg-card shadow-lg shadow-black/[0.05] ring-1 ring-black/[0.02] sm:rounded-[28px] sm:shadow-xl sm:shadow-black/[0.06] lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+            {/* IDENTITY: icon + title + status (always visible) */}
             <section
               aria-labelledby="wallet-title"
-              className="flex flex-col border-b border-border bg-gradient-to-b from-muted/50 to-muted/10 p-6 sm:p-8 lg:border-b-0 lg:border-r lg:p-8"
+              className="flex flex-col border-b border-border bg-gradient-to-b from-muted/50 to-muted/10 p-4 sm:p-8 lg:border-b-0 lg:border-r lg:p-8"
             >
               <span className="hidden text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/70 lg:block">
                 Wallet connection
               </span>
 
-              <div className="mt-3 flex items-center gap-4 lg:mt-4 lg:flex-col lg:items-start lg:gap-4">
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-border/60 bg-background shadow-sm ring-1 ring-black/[0.02] lg:h-14 lg:w-14">
+              <div className="flex items-center gap-3 lg:mt-4 lg:flex-col lg:items-start lg:gap-4">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-border/60 bg-background shadow-sm ring-1 ring-black/[0.02] sm:h-16 sm:w-16 sm:rounded-2xl lg:h-14 lg:w-14">
                   <WalletMark
                     wallet={getSelectedWalletMark(selectedWallet)}
-                    size={38}
+                    size={30}
                   />
                 </div>
 
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <h1
                     id="wallet-title"
-                    className="text-2xl font-bold tracking-tight"
+                    className="truncate text-lg font-bold tracking-tight sm:text-2xl"
                   >
                     Connect {selectedWallet}
                   </h1>
 
-                  <div className="mt-2">{statusPill}</div>
+                  <div className="mt-1.5 sm:mt-2">{statusPill}</div>
                 </div>
               </div>
 
-              <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted-foreground lg:mt-4">
+              <p className="mt-4 hidden max-w-sm text-sm leading-relaxed text-muted-foreground sm:block lg:mt-4">
                 Link your wallet to Walletra. You approve the
                 request in your own wallet, and you can
                 disconnect at any time.
@@ -1181,6 +1181,18 @@ function WalletConnectContent({
                 ))}
               </ol>
 
+              <div className="mt-5 flex items-start gap-2 rounded-xl border border-primary/15 bg-primary/[0.04] p-3 sm:hidden">
+                <ShieldCheck
+                  size={14}
+                  className="mt-0.5 shrink-0 text-primary"
+                  aria-hidden="true"
+                />
+                <p className="text-[11px] leading-relaxed text-muted-foreground">
+                  Walletra never asks for a recovery phrase or
+                  private key.
+                </p>
+              </div>
+
               <Link
                 to={backTo}
                 className="mt-6 hidden items-center gap-2 self-start rounded-md text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:inline-flex"
@@ -1193,23 +1205,23 @@ function WalletConnectContent({
             {/* RIGHT: state + actions */}
             <section
               aria-live="polite"
-              className="p-6 sm:p-8 lg:p-8"
+              className="p-4 sm:p-8 lg:p-8"
             >
               {isSelectedWalletConnected ? (
-                <div className="space-y-4">
+                <div className="space-y-3.5 sm:space-y-4">
                   <div>
-                    <h2 className="text-lg font-bold tracking-tight">
+                    <h2 className="text-base font-bold tracking-tight sm:text-lg">
                       Wallet connected
                     </h2>
-                    <p className="mt-1 text-sm text-muted-foreground">
+                    <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
                       Your {selectedWallet} wallet is linked.
                       Verify it to continue.
                     </p>
                   </div>
 
-                  <div className="rounded-xl border border-border bg-muted/40 p-4 text-left">
+                  <div className="rounded-xl border border-border bg-muted/40 p-3.5 text-left sm:p-4">
                     <div className="flex items-center justify-between gap-3">
-                      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                      <p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted-foreground sm:text-[11px]">
                         Wallet address
                       </p>
 
@@ -1218,7 +1230,7 @@ function WalletConnectContent({
                         onClick={() => {
                           void handleCopyAddress();
                         }}
-                        className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
                         {copied ? (
                           <>
@@ -1234,12 +1246,12 @@ function WalletConnectContent({
                       </button>
                     </div>
 
-                    <p className="mt-2 break-all font-mono text-sm leading-relaxed text-foreground">
+                    <p className="mt-2 break-all font-mono text-xs leading-relaxed text-foreground sm:text-sm">
                       {address}
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
+                  <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                     <InfoTile label="Network">{networkName}</InfoTile>
 
                     <InfoTile
@@ -1254,14 +1266,14 @@ function WalletConnectContent({
                     </InfoTile>
                   </div>
 
-                  <p className="text-xs leading-relaxed text-muted-foreground">
+                  <p className="hidden text-xs leading-relaxed text-muted-foreground sm:block">
                     Walletra can see your public address and
                     network through the connection you approved.
                     It cannot move funds without a request you
                     confirm in your wallet.
                   </p>
 
-                  <div className="flex flex-col gap-3 pt-2 lg:flex-row">
+                  <div className="flex flex-col gap-2.5 pt-1 sm:gap-3 sm:pt-2 lg:flex-row">
                     <button
                       type="button"
                       onClick={() => {
@@ -1304,14 +1316,14 @@ function WalletConnectContent({
                   </div>
                 </div>
               ) : (
-                <div className="space-y-4">
+                <div className="space-y-3.5 sm:space-y-4">
                   <div>
-                    <h2 className="text-lg font-bold tracking-tight">
+                    <h2 className="text-base font-bold tracking-tight sm:text-lg">
                       {anotherWalletIsConnected
                         ? "Another wallet is connected"
                         : "Ready to connect"}
                     </h2>
-                    <p className="mt-1 text-sm text-muted-foreground">
+                    <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
                       {anotherWalletIsConnected
                         ? "Disconnect it before connecting a different wallet."
                         : `Select Connect ${selectedWallet} to open the connection window.`}
@@ -1319,22 +1331,22 @@ function WalletConnectContent({
                   </div>
 
                   {anotherWalletIsConnected && (
-                    <div className="rounded-xl border border-amber-500/25 bg-amber-500/5 p-4 text-left">
+                    <div className="rounded-xl border border-amber-500/25 bg-amber-500/5 p-3.5 text-left sm:p-4">
                       <div className="flex items-center gap-2">
                         <AlertCircle
-                          size={18}
+                          size={17}
                           className="shrink-0 text-amber-500"
                           aria-hidden="true"
                         />
 
-                        <p className="text-sm font-medium">
+                        <p className="text-xs font-medium sm:text-sm">
                           {walletIdentityUnknown
                             ? "Connected wallet not identified"
                             : "A different wallet is connected"}
                         </p>
                       </div>
 
-                      <p className="mt-3 text-xs text-muted-foreground">
+                      <p className="mt-2.5 text-[11px] text-muted-foreground sm:mt-3 sm:text-xs">
                         Connected wallet:{" "}
                         <span className="font-medium text-foreground">
                           {walletIdentityUnknown
@@ -1343,7 +1355,7 @@ function WalletConnectContent({
                         </span>
                       </p>
 
-                      <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                      <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground sm:text-xs">
                         {walletIdentityUnknown
                           ? "AppKit has not supplied the actual mobile wallet name. We cannot confirm which wallet is connected yet."
                           : `You selected ${selectedWallet}. Disconnect the current wallet before connecting another.`}
@@ -1355,7 +1367,7 @@ function WalletConnectContent({
                           void handleDisconnect();
                         }}
                         disabled={disconnecting}
-                        className={`${SECONDARY_BUTTON} mt-4`}
+                        className={`${SECONDARY_BUTTON} mt-3.5 sm:mt-4`}
                       >
                         {disconnecting ? (
                           <>
@@ -1378,13 +1390,13 @@ function WalletConnectContent({
                     !isConnecting && (
                       <div
                         role="status"
-                        className="rounded-xl border border-border bg-muted/50 p-4 text-left"
+                        className="rounded-xl border border-border bg-muted/50 p-3.5 text-left sm:p-4"
                       >
-                        <p className="text-sm font-medium">
+                        <p className="text-xs font-medium sm:text-sm">
                           Welcome back
                         </p>
 
-                        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                        <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground sm:text-xs">
                           You're back in your browser. If you
                           approved the connection in your wallet,
                           Walletra is waiting for it to complete.
@@ -1396,10 +1408,10 @@ function WalletConnectContent({
                   {error && (
                     <div
                       role="alert"
-                      className="flex gap-2.5 rounded-xl border border-destructive/25 bg-destructive/5 p-3.5 text-left text-sm text-destructive"
+                      className="flex gap-2.5 rounded-xl border border-destructive/25 bg-destructive/5 p-3 text-left text-xs text-destructive sm:p-3.5 sm:text-sm"
                     >
                       <AlertCircle
-                        size={17}
+                        size={16}
                         className="mt-0.5 shrink-0"
                         aria-hidden="true"
                       />
@@ -1449,7 +1461,6 @@ function WalletConnectContent({
                     </button>
                   )}
 
-
                   <p className="text-center text-[11px] font-medium tracking-wide text-muted-foreground/60">
                     Powered by Reown AppKit
                   </p>
@@ -1460,7 +1471,7 @@ function WalletConnectContent({
 
           <Link
             to={backTo}
-            className="mt-6 inline-flex items-center gap-2 rounded-md text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:hidden"
+            className="mt-5 inline-flex items-center gap-2 rounded-md text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:hidden"
           >
             <ArrowLeft size={16} aria-hidden="true" />
             Back to wallets
