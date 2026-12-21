@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Menu, X, House } from "lucide-react";

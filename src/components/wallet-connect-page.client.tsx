@@ -776,6 +776,52 @@ function WalletConnectContent({
      NETWORK INFORMATION
   ------------------------------------------------------- */
 
+  // const chainIdHex =
+  //   activeNamespace === "eip155"
+  //     ? atomicExtensionChainId ||
+  //     safePalExtensionChainId ||
+  //     (chainId ? `0x${chainId.toString(16)}` : "")
+  //     : "";
+
+  // const solanaNetworkReference =
+  //   activeNetworkId.startsWith("solana:")
+  //     ? activeNetworkId.slice("solana:".length)
+  //     : String(caipNetwork?.id ?? activeNetworkId);
+
+  // const solanaClusterName =
+  //   solanaNetworkReference ===
+  //     "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp"
+  //     ? "Mainnet"
+  //     : solanaNetworkReference ===
+  //       "EtWTRABZaYq6iMfeYKouRu166VU2xqa1"
+  //       ? "Devnet"
+  //       : solanaNetworkReference ===
+  //         "4uhcVJyU9pJkvQyS88uRDiswHXSCkY3z"
+  //         ? "Testnet"
+  //         : "Unknown cluster";
+
+  // const networkName =
+  //   activeNamespace === "solana"
+  //     ? "Solana"
+  //     : chainIdHex
+  //       ? getNetworkName(chainIdHex)
+  //       : caipNetwork?.name ?? "Unknown Network";
+
+  // const displayedChainId =
+  //   activeNamespace === "solana"
+  //     ? solanaClusterName
+  //     : atomicExtensionChainId
+  //       ? Number.parseInt(atomicExtensionChainId, 16)
+  //       : safePalExtensionChainId
+  //         ? Number.parseInt(safePalExtensionChainId, 16)
+  //         : chainId ?? "Unknown";
+
+
+
+  /* -------------------------------------------------------
+   NETWORK INFORMATION
+------------------------------------------------------- */
+
   const chainIdHex =
     activeNamespace === "eip155"
       ? atomicExtensionChainId ||
@@ -800,21 +846,26 @@ function WalletConnectContent({
           ? "Testnet"
           : "Unknown cluster";
 
+  const numericChainId = chainIdHex
+    ? Number.parseInt(chainIdHex, 16)
+    : undefined;
+
   const networkName =
     activeNamespace === "solana"
-      ? "Solana"
-      : chainIdHex
-        ? getNetworkName(chainIdHex)
-        : caipNetwork?.name ?? "Unknown Network";
+      ? `Solana (${solanaClusterName})`
+      : numericChainId === 1
+        ? "Ethereum Mainnet"
+        : numericChainId === 11155111
+          ? "Ethereum Sepolia"
+          : chainIdHex
+            ? getNetworkName(chainIdHex)
+            : caipNetwork?.name ?? "Unknown Network";
 
   const displayedChainId =
     activeNamespace === "solana"
       ? solanaClusterName
-      : atomicExtensionChainId
-        ? Number.parseInt(atomicExtensionChainId, 16)
-        : safePalExtensionChainId
-          ? Number.parseInt(safePalExtensionChainId, 16)
-          : chainId ?? "Unknown";
+      : numericChainId ?? "Unknown";
+
 
   /* -------------------------------------------------------
      CONNECT WALLET
@@ -1247,6 +1298,7 @@ function WalletConnectContent({
                           search: {
                             wallet: selectedWallet,
                             address: String(address),
+                            network: networkName,
                           },
                         });
                       }}
