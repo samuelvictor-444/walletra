@@ -224,7 +224,7 @@ function InfoTile({
         {label}
       </p>
       <p
-        className={`mt-1.5 break-words text-sm font-semibold ${mono ? "font-mono" : ""}`}
+        className={`mt-1.5 wrap-break-word text-sm font-semibold ${mono ? "font-mono" : ""}`}
       >
         {children}
       </p>
@@ -1385,7 +1385,7 @@ function WalletConnectContent({
                         className="mt-0.5 shrink-0"
                         aria-hidden="true"
                       />
-                      <span className="min-w-0 break-words">
+                      <span className="min-w-0 wrap-break-word">
                         {error}
                       </span>
                     </div>
