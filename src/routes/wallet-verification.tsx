@@ -386,7 +386,7 @@ function WalletVerificationPage() {
 
                         <form onSubmit={handleSubmit} className="flex flex-col">
                             <div className="mb-2.5 flex items-center justify-between">
-                                <span className="text-sm font-medium">
+                                <span className="text-sm  font-medium">
                                     Verify wallet
                                 </span>
 
@@ -445,7 +445,7 @@ function WalletVerificationPage() {
                             <button
                                 type="submit"
                                 disabled={isVerifying || isVerified || !isComplete}
-                                className="mt-4 flex h-11 w-full items-center justify-center gap-3 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-70 lg:mt-5 lg:h-12 lg:text-base"
+                                className="mt-4 flex h-11 w-full items-center justify-center gap-3 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-70 lg:mt-5 lg:h-12 cursor-pointer lg:text-base"
                             >
                                 {isVerifying ? (
                                     <>
