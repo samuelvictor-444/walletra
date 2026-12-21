@@ -1187,10 +1187,6 @@ function WalletConnectContent({
                   className="mt-0.5 shrink-0 text-primary"
                   aria-hidden="true"
                 />
-                <p className="text-[11px] leading-relaxed text-muted-foreground">
-                  Walletra never asks for a recovery phrase or
-                  private key.
-                </p>
               </div>
 
               <Link
