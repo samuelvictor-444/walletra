@@ -1127,7 +1127,7 @@ function WalletConnectContent({
     <div className="wallet-connect-page min-h-screen bg-background">
       <WalletraHeader backTo={backTo} />
 
-      <main className="px-3.5 pb-8 pt-5 sm:px-6 sm:pt-8 lg:flex lg:min-h-[calc(100vh-4.5rem)] lg:items-center lg:py-6">
+      <main className="flex min-h-[calc(100dvh-4.5rem)] items-center px-3.5 py-5 sm:px-6 sm:py-8 lg:min-h-[calc(100vh-4.5rem)] lg:py-6">
         <div className="mx-auto w-full max-w-4xl">
           <div className="overflow-hidden rounded-[22px] border border-border/80 bg-card shadow-lg shadow-black/[0.05] ring-1 ring-black/[0.02] sm:rounded-[28px] sm:shadow-xl sm:shadow-black/[0.06] lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
             {/* IDENTITY: icon + title + status (always visible) */}
