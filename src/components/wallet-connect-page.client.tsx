@@ -1181,14 +1181,6 @@ function WalletConnectContent({
                 ))}
               </ol>
 
-              <div className="mt-5 flex items-start gap-2 rounded-xl border border-primary/15 bg-primary/[0.04] p-3 sm:hidden">
-                <ShieldCheck
-                  size={14}
-                  className="mt-0.5 shrink-0 text-primary"
-                  aria-hidden="true"
-                />
-              </div>
-
               <Link
                 to={backTo}
                 className="mt-6 hidden items-center gap-2 self-start rounded-md text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:inline-flex"
