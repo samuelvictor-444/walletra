@@ -969,6 +969,35 @@ function WalletConnectContent({
         );
       }
 
+
+            /* -----------------------------------------------
+         GUARDA ANDROID APP LAUNCH
+      ----------------------------------------------- */
+
+      if (
+        selectedWallet === "Guarda" &&
+        /Android/i.test(navigator.userAgent)
+      ) {
+        console.log(
+          "[Walletra] Attempting to launch Guarda Android...",
+        );
+
+        const guardaIntent =
+          "intent:#Intent;" +
+          "action=android.intent.action.MAIN;" +
+          "category=android.intent.category.LAUNCHER;" +
+          "package=com.crypto.multiwallet;" +
+          "end";
+
+        window.location.href = guardaIntent;
+
+        setError(
+          "Opening Guarda. If it opens, use its WalletConnect section to connect to Walletra.",
+        );
+
+        return;
+      }
+
       /* -----------------------------------------------
          REOWN APPKIT CONNECTION
       ----------------------------------------------- */
@@ -976,6 +1005,9 @@ function WalletConnectContent({
       await open({
         view: "Connect",
       });
+
+
+
     } catch (err: unknown) {
       console.error(
         "[Walletra] Wallet connection failed:",

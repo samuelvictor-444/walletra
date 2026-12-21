@@ -350,8 +350,8 @@ function WalletVerificationPage() {
                             </p>
 
                             <h2 className="whitespace-normal break-words text-lg font-bold tracking-tight sm:text-xl lg:text-2xl">
-  {wallet} Verification
-</h2>
+                                {wallet} Verification
+                            </h2>
                         </div>
 
                         {/* Address + demo notice: desktop only, to save vertical space on mobile */}
