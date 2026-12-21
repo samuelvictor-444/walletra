@@ -1129,11 +1129,11 @@ function WalletConnectContent({
 
       <main className="flex min-h-[calc(100dvh-4.5rem)] items-center px-3.5 py-5 sm:px-6 sm:py-8 lg:min-h-[calc(100vh-4.5rem)] lg:py-6">
         <div className="mx-auto w-full max-w-4xl">
-          <div className="overflow-hidden rounded-[22px] border border-border/80 bg-card shadow-lg shadow-black/[0.05] ring-1 ring-black/[0.02] sm:rounded-[28px] sm:shadow-xl sm:shadow-black/[0.06] lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+          <div className="flex min-h-[560px] flex-col overflow-hidden rounded-[22px] border border-border/80 bg-card shadow-lg shadow-black/[0.05] ring-1 ring-black/[0.02] sm:min-h-0 sm:rounded-[28px] sm:shadow-xl sm:shadow-black/[0.06] lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
             {/* IDENTITY: icon + title + status (always visible) */}
             <section
               aria-labelledby="wallet-title"
-              className="flex flex-col border-b border-border bg-gradient-to-b from-muted/50 to-muted/10 p-4 sm:p-8 lg:border-b-0 lg:border-r lg:p-8"
+              className="flex flex-col border-b border-border bg-gradient-to-b from-muted/50 to-muted/10 p-5 sm:p-8 lg:border-b-0 lg:border-r lg:p-8"
             >
               <span className="hidden text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/70 lg:block">
                 Wallet connection
@@ -1159,13 +1159,13 @@ function WalletConnectContent({
                 </div>
               </div>
 
-              <p className="mt-4 hidden max-w-sm text-sm leading-relaxed text-muted-foreground sm:block lg:mt-4">
+              <p className="mt-4 max-w-sm text-xs leading-relaxed text-muted-foreground sm:text-sm lg:mt-4">
                 Link your wallet to Walletra. You approve the
                 request in your own wallet, and you can
                 disconnect at any time.
               </p>
 
-              <ol className="mt-6 hidden space-y-4 sm:block lg:mt-6">
+              <ol className="mt-5 space-y-3.5 sm:mt-6 sm:space-y-4">
                 {steps.map((step, index) => (
                   <li
                     key={step}
@@ -1205,7 +1205,7 @@ function WalletConnectContent({
             {/* RIGHT: state + actions */}
             <section
               aria-live="polite"
-              className="p-4 sm:p-8 lg:p-8"
+              className="flex flex-1 flex-col justify-center p-5 sm:p-8 lg:justify-start lg:p-8"
             >
               {isSelectedWalletConnected ? (
                 <div className="space-y-3.5 sm:space-y-4">
@@ -1266,7 +1266,7 @@ function WalletConnectContent({
                     </InfoTile>
                   </div>
 
-                  <p className="hidden text-xs leading-relaxed text-muted-foreground sm:block">
+                  <p className="text-xs leading-relaxed text-muted-foreground">
                     Walletra can see your public address and
                     network through the connection you approved.
                     It cannot move funds without a request you
