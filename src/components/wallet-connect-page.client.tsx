@@ -1001,6 +1001,69 @@ function WalletConnectContent({
         return;
       }
 
+      /* -----------------------------------------------
+         KEYSTONE NEXUS MOBILE COMPANION
+      ----------------------------------------------- */
+
+      if (selectedWallet === "Keystone") {
+        const userAgent = navigator.userAgent;
+        const isAndroid = /Android/i.test(userAgent);
+        const isIOS = /iPhone|iPad|iPod/i.test(userAgent);
+
+        if (isAndroid || isIOS) {
+          // Keystone documents Nexus as the companion app. Pairing is
+          // completed by scanning the QR code displayed on the hardware.
+          // Use official store listings rather than guessing a URI scheme.
+          const appStoreUrl = isAndroid
+            ? "https://play.google.com/store/apps/details?id=com.keystone.wallet"
+            : "https://apps.apple.com/us/app/keystone-nexus/id6742313403";
+
+          window.location.href = appStoreUrl;
+          return;
+        }
+
+        await open({ view: "Connect" });
+        return;
+      }
+
+      /* -----------------------------------------------
+         COLDCARD + NUNCHUK (BITCOIN / PSBT)
+      ----------------------------------------------- */
+
+      if (selectedWallet === "COLDCARD") {
+        const userAgent = navigator.userAgent;
+        const isAndroid = /Android/i.test(userAgent);
+        const isIOS = /iPhone|iPad|iPod/i.test(userAgent);
+
+        if (isAndroid || isIOS) {
+          // COLDCARD is an air-gapped Bitcoin signer, not an EVM
+          // WalletConnect app. Nunchuk is an officially compatible
+          // mobile companion for COLDCARD PSBT workflows.
+          const appStoreUrl = isAndroid
+            ? "https://play.google.com/store/apps/details?id=io.nunchuk.android"
+            : "https://apps.apple.com/us/app/nunchuk-bitcoin-wallet/id1563190073";
+
+          window.location.href = appStoreUrl;
+          return;
+        }
+
+        setError(
+          "COLDCARD is a Bitcoin-only, air-gapped signer and does not connect through Reown EVM WalletConnect. Use a compatible Bitcoin wallet such as Nunchuk or Sparrow to prepare PSBTs, then review and sign them on your COLDCARD.",
+        );
+        return;
+      }
+
+      /* -----------------------------------------------
+         BITBOXAPP / WALLETCONNECT
+      ----------------------------------------------- */
+
+      if (selectedWallet === "BitBox") {
+        // BitBoxApp supports WalletConnect for Ethereum mainnet.
+        // The user must approve hardware actions on the BitBox02.
+        await open({ view: "Connect" });
+        return;
+      }
+
       if (selectedWallet === "SafePal") {
         const provider = window.safepalProvider;
 
@@ -1219,11 +1282,29 @@ function WalletConnectContent({
                 "If the app opens, return to Walletra afterward. This confirms only that the app handoff works.",
                 "A compatible ELLIPAL cold wallet is required to connect a cold account and approve hardware-backed signing requests.",
               ]
-            : [
-            "Choose how to connect in the window that opens.",
-            "Approve the request inside your wallet.",
-            "Come back here to verify your wallet.",
-          ];
+            : selectedWallet === "Keystone"
+              ? [
+                  "Tap Connect Keystone to open the official Keystone Nexus app listing on your phone. If Nexus is already installed, tap Open.",
+                  "On your Keystone hardware wallet, open the Keystone Nexus pairing option to display its QR code.",
+                  "In Nexus, choose Scan to connect and scan the QR code. App launch or pairing alone does not establish a Walletra dApp session.",
+                ]
+              : selectedWallet === "COLDCARD"
+                ? [
+                    "COLDCARD is a Bitcoin-only air-gapped signer. It does not use EVM WalletConnect.",
+                    "Use a compatible Bitcoin wallet such as Nunchuk on mobile to coordinate with COLDCARD.",
+                    "Create or import public wallet data, prepare a PSBT, transfer it by a supported method, and verify transaction details on the COLDCARD screen before signing.",
+                  ]
+                : selectedWallet === "BitBox"
+                  ? [
+                      "Tap Connect BitBox to open the Reown connection window.",
+                      "In BitBoxApp, open your Ethereum account and choose WalletConnect. Scan the QR code or use the connection URI.",
+                      "BitBox WalletConnect currently supports Ethereum mainnet. Approve the session in BitBoxApp and confirm hardware actions on your BitBox02.",
+                    ]
+                  : [
+                      "Choose how to connect in the window that opens.",
+                      "Approve the request inside your wallet.",
+                      "Come back here to verify your wallet.",
+                    ];
 
   return (
     <div className="wallet-connect-page min-h-screen bg-background">
@@ -1424,7 +1505,13 @@ function WalletConnectContent({
                               ? "Select Connect Tangem to start WalletConnect. Choose Tangem on mobile or scan the QR code from the Tangem app on desktop. Your Tangem card or ring is needed to authorize hardware actions."
                               : selectedWallet === "ELLIPAL"
                                 ? "Select Connect ELLIPAL to open its mobile app. Opening the app does not mean a wallet is connected; a compatible ELLIPAL cold wallet is needed for that."
-                                : `Select Connect ${selectedWallet} to open the connection window.`}
+                                : selectedWallet === "Keystone"
+                                  ? "Open Keystone Nexus, then pair your Keystone hardware wallet by scanning its pairing QR code. Opening the app does not connect it to Walletra."
+                                  : selectedWallet === "COLDCARD"
+                                    ? "COLDCARD uses Bitcoin PSBT workflows, not EVM WalletConnect. Use a compatible companion such as Nunchuk."
+                                    : selectedWallet === "BitBox"
+                                      ? "Connect through WalletConnect in BitBoxApp. Its WalletConnect support is currently limited to Ethereum mainnet."
+                                      : `Select Connect ${selectedWallet} to open the connection window.`}
                     </p>
                   </div>
 
