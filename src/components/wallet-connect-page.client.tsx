@@ -1175,11 +1175,23 @@ function WalletConnectContent({
         return;
       }
 
-      /* -----------------------------------------------
-         BITBOXAPP / WALLETCONNECT
-      ----------------------------------------------- */
-
       if (selectedWallet === "BitBox") {
+        const userAgent = navigator.userAgent;
+        const isAndroid = /Android/i.test(userAgent);
+        const isIOS = /iPhone|iPad|iPod/i.test(userAgent);
+
+        if (isAndroid) {
+          console.log("[Walletra] Opening BitBoxApp...");
+          window.location.href = "aopp://";
+          return;
+        }
+
+        if (isIOS) {
+          window.location.href =
+            "https://apps.apple.com/app/bitboxapp/id1446947799";
+          return;
+        }
+
         await open({ view: "Connect" });
         return;
       }
