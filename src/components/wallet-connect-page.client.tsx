@@ -1110,7 +1110,7 @@ function WalletConnectContent({
 
 
       /* -----------------------------------------------
-         KEYSTONE NEXUS ANDROID APP HANDOFF
+         KEYSTONE NEXUS MOBILE APP HANDOFF
       ----------------------------------------------- */
 
       if (selectedWallet === "Keystone") {
@@ -1118,29 +1118,18 @@ function WalletConnectContent({
         const isAndroid = /Android/i.test(userAgent);
         const isIOS = /iPhone|iPad|iPod/i.test(userAgent);
 
-        if (isAndroid) {
+        if (isAndroid || isIOS) {
           console.log(
-            "[Walletra] Launching Keystone Nexus MainActivity...",
+            "[Walletra] Opening Keystone Nexus...",
           );
 
-          const intentUrl =
-            "intent://launch/#Intent;" +
-            "scheme=https;" +
-            "package=com.keystone.wallet;" +
-            "component=com.keystone.wallet/.MainActivity;" +
-            "action=android.intent.action.MAIN;" +
-            "category=android.intent.category.LAUNCHER;" +
-            "end";
-
-          window.location.href = intentUrl;
+          window.location.href = "keystone-wallet://";
           return;
         }
 
-        if (isIOS) {
-          window.location.href =
-            "https://apps.apple.com/us/app/keystone-nexus/id6742313403";
-          return;
-        }
+        console.log(
+          "[Walletra] Opening desktop wallet connection...",
+        );
 
         await open({ view: "Connect" });
         return;
