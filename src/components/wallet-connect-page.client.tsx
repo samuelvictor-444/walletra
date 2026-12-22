@@ -17,7 +17,7 @@ import {
 } from "@/lib/reown.client";
 
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { WalletMark } from "@/components/wallet-mark";
 import type { Wallet as WalletRecord } from "@/lib/walletra-data";
@@ -28,6 +28,7 @@ import {
   AlertCircle,
   Copy,
   Check,
+  Info,
   LoaderCircle,
   ShieldCheck,
 } from "lucide-react";
@@ -176,6 +177,24 @@ function getSelectedWalletMark(
 }
 
 /* -------------------------------------------------------
+   ANDROID INTENT URL BUILDER
+
+   Shared by every wallet that launches an installed Android
+   app directly, so the intent string is built the same way
+   in exactly one place.
+------------------------------------------------------- */
+
+function buildAndroidIntentUrl(packageName: string): string {
+  return (
+    "intent://#Intent;" +
+    "action=android.intent.action.MAIN;" +
+    "category=android.intent.category.LAUNCHER;" +
+    `package=${packageName};` +
+    "end"
+  );
+}
+
+/* -------------------------------------------------------
    SMALL UI HELPERS
 ------------------------------------------------------- */
 
@@ -310,6 +329,10 @@ function WalletConnectContent({
 
   const [error, setError] = useState("");
 
+  // Informational copy (e.g. "COLDCARD needs Nunchuk") that is
+  // NOT a failure, so it must never render in the red error box.
+  const [notice, setNotice] = useState("");
+
   const [copied, setCopied] = useState(false);
 
   const [hasAttemptedConnection, setHasAttemptedConnection] =
@@ -343,6 +366,124 @@ function WalletConnectContent({
 
   const [atomicExtensionChainId, setAtomicExtensionChainId] =
     useState("");
+
+  /* -------------------------------------------------------
+     EXTERNAL APP LAUNCH TIMER
+
+     Tracks the single pending fallback timeout used by
+     attemptMobileAppLaunch, so a later attempt or an unmount
+     can always cancel a stale one instead of leaving it to
+     fire against unmounted state.
+  ------------------------------------------------------- */
+
+  const appLaunchTimeoutRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (appLaunchTimeoutRef.current !== null) {
+        window.clearTimeout(appLaunchTimeoutRef.current);
+        appLaunchTimeoutRef.current = null;
+      }
+    };
+  }, []);
+
+  /* -------------------------------------------------------
+     ATTEMPT TO LAUNCH AN EXTERNAL WALLET APP
+
+     Used by any cold wallet that hands off to its own native
+     app (ELLIPAL, Keystone, COLDCARD's Nunchuk companion)
+     instead of using Reown's WalletConnect flow.
+
+     - On Android: fires the intent URL, then waits briefly to
+       see whether the tab is backgrounded (app opened) before
+       deciding whether to show the fallback notice. The caller
+       awaits this, so the "Connecting..." state on the button
+       stays correct for the whole attempt instead of clearing
+       the instant the redirect is kicked off.
+     - On iOS: there is no confirmed custom URL scheme for these
+       wallets, so this goes straight to the App Store listing
+       rather than guessing at a scheme that may not exist.
+     - Everywhere else (desktop, or an unrecognized platform):
+       shows the fallback message as a neutral notice, since
+       there is nothing meaningful to launch.
+
+     This cannot be certain the app actually opened (no browser
+     API confirms that), so a backgrounded tab is treated as
+     "likely opened" and a tab that stays visible past the
+     timeout is treated as "likely did not open."
+  ------------------------------------------------------- */
+
+  function attemptMobileAppLaunch({
+    androidPackage,
+    iosStoreUrl,
+    fallbackMessage,
+  }: {
+    androidPackage?: string;
+    iosStoreUrl?: string;
+    fallbackMessage: string;
+  }): Promise<void> {
+    return new Promise((resolve) => {
+      const userAgent = navigator.userAgent;
+      const isAndroid = /Android/i.test(userAgent);
+      const isIOS = /iPhone|iPad|iPod/i.test(userAgent);
+
+      if (isAndroid && androidPackage) {
+        let settled = false;
+
+        const cleanup = () => {
+          document.removeEventListener(
+            "visibilitychange",
+            handleVisibilityChange,
+          );
+
+          if (appLaunchTimeoutRef.current !== null) {
+            window.clearTimeout(appLaunchTimeoutRef.current);
+            appLaunchTimeoutRef.current = null;
+          }
+        };
+
+        function handleVisibilityChange() {
+          if (document.visibilityState === "hidden" && !settled) {
+            settled = true;
+            cleanup();
+            resolve();
+          }
+        }
+
+        document.addEventListener(
+          "visibilitychange",
+          handleVisibilityChange,
+        );
+
+        window.location.href =
+          buildAndroidIntentUrl(androidPackage);
+
+        appLaunchTimeoutRef.current = window.setTimeout(() => {
+          if (!settled) {
+            settled = true;
+            cleanup();
+
+            if (document.visibilityState === "visible") {
+              setNotice(fallbackMessage);
+            }
+
+            resolve();
+          }
+        }, 1800);
+
+        return;
+      }
+
+      if (isIOS && iosStoreUrl) {
+        window.location.href = iosStoreUrl;
+        resolve();
+        return;
+      }
+
+      setNotice(fallbackMessage);
+      resolve();
+    });
+  }
 
   /* -------------------------------------------------------
      ATOMIC WALLET EIP-6963 PROVIDER DISCOVERY
@@ -839,6 +980,7 @@ function WalletConnectContent({
 
     setOpeningWallet(true);
     setError("");
+    setNotice("");
 
     try {
       localStorage.removeItem(disconnectStorageKey);
@@ -919,37 +1061,18 @@ function WalletConnectContent({
       }
 
       /* -----------------------------------------------
-      ELLIPAL MOBILE APP HANDOFF
-   ----------------------------------------------- */
+         ELLIPAL MOBILE APP HANDOFF
+      ----------------------------------------------- */
 
       if (selectedWallet === "ELLIPAL") {
-        const userAgent = navigator.userAgent;
-        const isAndroid = /Android/i.test(userAgent);
-        const isIOS = /iPhone|iPad|iPod/i.test(userAgent);
+        await attemptMobileAppLaunch({
+          androidPackage: "com.ellipal.wallet",
+          iosStoreUrl:
+            "https://apps.apple.com/app/ellipal/id1426179665",
+          fallbackMessage:
+            "We couldn't confirm that the ELLIPAL app opened. If it's installed, check your recent apps; otherwise install it, then try again. A compatible ELLIPAL cold wallet is required to connect an account.",
+        });
 
-        if (isAndroid) {
-          console.log(
-            "[Walletra] Launching ELLIPAL Android app...",
-          );
-
-          const intentUrl =
-            "intent://#Intent;" +
-            "action=android.intent.action.MAIN;" +
-            "category=android.intent.category.LAUNCHER;" +
-            "package=com.ellipal.wallet;" +
-            "end";
-
-          window.location.href = intentUrl;
-          return;
-        }
-
-        if (isIOS) {
-          window.location.href =
-            "https://apps.apple.com/app/ellipal/id1426179665";
-          return;
-        }
-
-        await open({ view: "Connect" });
         return;
       }
 
@@ -985,87 +1108,38 @@ function WalletConnectContent({
         return;
       }
 
-
       /* -----------------------------------------------
-   KEYSTONE NEXUS MOBILE COMPANION
------------------------------------------------ */
-
-      /* -----------------------------------------------
-     KEYSTONE NEXUS ANDROID APP LAUNCH
-  ----------------------------------------------- */
+         KEYSTONE NEXUS APP HANDOFF
+      ----------------------------------------------- */
 
       if (selectedWallet === "Keystone") {
-        const userAgent = navigator.userAgent;
-        const isAndroid = /Android/i.test(userAgent);
-        const isIOS = /iPhone|iPad|iPod/i.test(userAgent);
+        await attemptMobileAppLaunch({
+          androidPackage: "com.keystone.wallet",
+          iosStoreUrl:
+            "https://apps.apple.com/us/app/keystone-nexus/id6742313403",
+          fallbackMessage:
+            "We couldn't confirm that Keystone Nexus opened. If it's installed, open it and pair your Keystone hardware wallet; otherwise install it, then try again.",
+        });
 
-        if (isAndroid) {
-          console.log(
-            "[Walletra] Attempting to launch Keystone Nexus...",
-          );
-
-          const intentUrl =
-            "intent://launch/#Intent;" +
-            "package=com.keystone.wallet;" +
-            "action=android.intent.action.MAIN;" +
-            "category=android.intent.category.LAUNCHER;" +
-            "end";
-
-          const link = document.createElement("a");
-          link.href = intentUrl;
-          link.click();
-
-          return;
-        }
-
-        if (isIOS) {
-          window.location.href =
-            "https://apps.apple.com/us/app/keystone-nexus/id6742313403";
-
-          return;
-        }
-
-        await open({ view: "Connect" });
         return;
       }
 
       /* -----------------------------------------------
-   COLDCARD + NUNCHUK (BITCOIN / PSBT)
------------------------------------------------ */
+         COLDCARD + NUNCHUK (BITCOIN / PSBT)
+      ----------------------------------------------- */
 
       if (selectedWallet === "COLDCARD") {
-        const userAgent = navigator.userAgent;
-        const isAndroid = /Android/i.test(userAgent);
-        const isIOS = /iPhone|iPad|iPod/i.test(userAgent);
-
-        if (isAndroid) {
-          console.log(
-            "[Walletra] Launching Nunchuk Android app...",
-          );
-
-          const intentUrl =
-            "intent://#Intent;" +
-            "action=android.intent.action.MAIN;" +
-            "category=android.intent.category.LAUNCHER;" +
-            "package=io.nunchuk.android;" +
-            "end";
-
-          window.location.href = intentUrl;
-          return;
-        }
-
-        if (isIOS) {
-          window.location.href =
-            "https://apps.apple.com/us/app/nunchuk-bitcoin-wallet/id1563190073";
-          return;
-        }
-
-        setError(
-          "COLDCARD is a Bitcoin-only, air-gapped signer. Use Nunchuk or Sparrow to prepare Bitcoin PSBTs, then review and sign them on your COLDCARD hardware device.",
-        );
+        await attemptMobileAppLaunch({
+          androidPackage: "io.nunchuk.android",
+          iosStoreUrl:
+            "https://apps.apple.com/us/app/nunchuk-bitcoin-wallet/id1563190073",
+          fallbackMessage:
+            "COLDCARD is a Bitcoin-only, air-gapped signer. Use Nunchuk or Sparrow to prepare Bitcoin PSBTs, then review and sign them on your COLDCARD hardware device.",
+        });
 
         return;
       }
+
       /* -----------------------------------------------
          BITBOXAPP / WALLETCONNECT
       ----------------------------------------------- */
@@ -1137,7 +1211,6 @@ function WalletConnectContent({
       await open({
         view: "Connect",
       });
-
     } catch (err: unknown) {
       console.error(
         "[Walletra] Wallet connection failed:",
@@ -1180,6 +1253,7 @@ function WalletConnectContent({
     if (disconnecting) return;
 
     setError("");
+    setNotice("");
     setDisconnecting(true);
 
     try {
@@ -1299,14 +1373,14 @@ function WalletConnectContent({
             ]
             : selectedWallet === "Keystone"
               ? [
-                "Tap Connect Keystone to open the official Keystone Nexus app listing on your phone. If Nexus is already installed, tap Open.",
+                "Tap Connect Keystone to attempt to open the installed Keystone Nexus app, or the official app listing if it isn't installed.",
                 "On your Keystone hardware wallet, open the Keystone Nexus pairing option to display its QR code.",
                 "In Nexus, choose Scan to connect and scan the QR code. App launch or pairing alone does not establish a Walletra dApp session.",
               ]
               : selectedWallet === "COLDCARD"
                 ? [
                   "COLDCARD is a Bitcoin-only air-gapped signer. It does not use EVM WalletConnect.",
-                  "On Android, Walletra attempts to launch the installed Nunchuk app directly without sending you to Google Play.",
+                  "Tap Connect COLDCARD to attempt to open the installed Nunchuk app, or its app listing if it isn't installed.",
                   "Use Nunchuk to coordinate a Bitcoin PSBT workflow with your COLDCARD. Verify transaction details on the hardware device before signing.",
                 ]
                 : selectedWallet === "BitBox"
@@ -1531,9 +1605,9 @@ function WalletConnectContent({
                               : selectedWallet === "ELLIPAL"
                                 ? "Select Connect ELLIPAL to attempt to open the installed mobile app. Opening the app does not mean a wallet is connected; a compatible ELLIPAL cold wallet is needed for that."
                                 : selectedWallet === "Keystone"
-                                  ? "Open Keystone Nexus, then pair your Keystone hardware wallet by scanning its pairing QR code. Opening the app does not connect it to Walletra."
+                                  ? "Select Connect Keystone to attempt to open Keystone Nexus, then pair your hardware wallet by scanning its pairing QR code. Opening the app does not connect it to Walletra."
                                   : selectedWallet === "COLDCARD"
-                                    ? "COLDCARD uses Bitcoin PSBT workflows, not EVM WalletConnect. On Android, Walletra will attempt to open Nunchuk directly without automatically opening Google Play."
+                                    ? "COLDCARD uses Bitcoin PSBT workflows, not EVM WalletConnect. Select Connect COLDCARD to attempt to open Nunchuk."
                                     : selectedWallet === "BitBox"
                                       ? "Connect through WalletConnect in BitBoxApp. Its WalletConnect support is currently limited to Ethereum mainnet."
                                       : `Select Connect ${selectedWallet} to open the connection window.`}
@@ -1614,6 +1688,24 @@ function WalletConnectContent({
                         </p>
                       </div>
                     )}
+
+                  {/* NEUTRAL NOTICE: informational, never a failure */}
+
+                  {notice && (
+                    <div
+                      role="status"
+                      className="flex gap-2.5 rounded-xl border border-border bg-muted/50 p-3 text-left text-xs text-foreground sm:p-3.5 sm:text-sm"
+                    >
+                      <Info
+                        size={16}
+                        className="mt-0.5 shrink-0 text-muted-foreground"
+                        aria-hidden="true"
+                      />
+                      <span className="min-w-0 wrap-break-word text-muted-foreground">
+                        {notice}
+                      </span>
+                    </div>
+                  )}
 
                   {error && (
                     <div
