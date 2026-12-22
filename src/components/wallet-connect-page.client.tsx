@@ -1067,8 +1067,14 @@ function WalletConnectContent({
 
         if (isAndroid) {
           console.log("[Walletra] Opening ELLIPAL...");
+
           window.location.href =
-            "intent://#Intent;component=com.ellipal.wallet/.MainActivity;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;end";
+            "intent://#Intent;" +
+            "package=com.ellipal.wallet;" +
+            "action=android.intent.action.MAIN;" +
+            "category=android.intent.category.LAUNCHER;" +
+            "end";
+
           return;
         }
 
@@ -1082,7 +1088,6 @@ function WalletConnectContent({
         return;
       }
 
-      
       /* -----------------------------------------------
          TREZOR SUITE MOBILE / WALLETCONNECT
       ----------------------------------------------- */
