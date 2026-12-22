@@ -905,10 +905,6 @@ function WalletConnectContent({
           "[Walletra] Starting Ledger Wallet connection through Reown WalletConnect...",
         );
 
-        // Reown handles the WalletConnect session and wallet-specific
-        // mobile handoff. On mobile, choose Ledger in the wallet list;
-        // Ledger Wallet should open to review the connection request.
-        // On desktop, use the WalletConnect QR flow.
         await open({
           view: "Connect",
         });
@@ -916,41 +912,54 @@ function WalletConnectContent({
         return;
       }
 
-      /* -----------------------------------------------
+
+        /* -----------------------------------------------
          ELLIPAL MOBILE APP HANDOFF
       ----------------------------------------------- */
 
       if (selectedWallet === "ELLIPAL") {
         console.log(
-          "[Walletra] Opening the ELLIPAL mobile app...",
+          "[Walletra] Attempting to open ELLIPAL...",
         );
 
         const userAgent = navigator.userAgent;
         const isAndroid = /Android/i.test(userAgent);
         const isIOS = /iPhone|iPad|iPod/i.test(userAgent);
 
-        if (isAndroid || isIOS) {
-          const appStoreUrl = isAndroid
-            ? "https://play.google.com/store/apps/details?id=com.ellipal.wallet"
-            : "https://apps.apple.com/app/ellipal/id1426179665";
+        if (isAndroid) {
+          const playStoreUrl =
+            "https://play.google.com/store/apps/details?id=com.ellipal.wallet";
 
-          // ELLIPAL's registered mobile URI scheme opens the app.
-          // This is only an app-handoff test; it does not establish
-          // a WalletConnect session or prove that a cold wallet is connected.
-          window.location.href = "ellipal://";
+          const ellipalIntentUrl =
+            "intent://#Intent;" +
+            "action=android.intent.action.MAIN;" +
+            "category=android.intent.category.LAUNCHER;" +
+            "package=com.ellipal.wallet;" +
+            `S.browser_fallback_url=${encodeURIComponent(playStoreUrl)};` +
+            "end";
 
-          // If the app did not take the browser to the background,
-          // fall back to the official store listing.
+          window.location.href = ellipalIntentUrl;
+
           window.setTimeout(() => {
             if (document.visibilityState === "visible") {
-              window.location.href = appStoreUrl;
+              console.log(
+                "[Walletra] ELLIPAL did not open. Redirecting to Google Play.",
+              );
+
+              window.location.href = playStoreUrl;
             }
-          }, 1600);
+          }, 2000);
 
           return;
         }
 
-        // Desktop users can use Reown's WalletConnect QR flow.
+        if (isIOS) {
+          window.location.href =
+            "https://apps.apple.com/app/ellipal/id1426179665";
+
+          return;
+        }
+
         await open({
           view: "Connect",
         });
@@ -967,11 +976,6 @@ function WalletConnectContent({
           "[Walletra] Starting Trezor Suite connection through Reown WalletConnect...",
         );
 
-        // Open Reown's connection view so the user can start a
-        // WalletConnect session. Trezor Suite may require a Trezor
-        // device to be connected before its WalletConnect controls
-        // become available. Do not claim a connection until Reown
-        // reports an actual connected account.
         await open({
           view: "Connect",
         });
@@ -988,12 +992,6 @@ function WalletConnectContent({
           "[Walletra] Starting Tangem Wallet connection through Reown WalletConnect...",
         );
 
-        // Tangem connects to dApps through WalletConnect. On mobile,
-        // choose Tangem from the WalletConnect wallet list so the
-        // Tangem app can review the session. On desktop, use the QR
-        // code and scan it from Tangem's WalletConnect/QR scanner.
-        // A Tangem card or ring is required to authorize hardware
-        // actions; do not treat an app handoff as a completed connection.
         await open({
           view: "Connect",
         });
@@ -1011,9 +1009,6 @@ function WalletConnectContent({
         const isIOS = /iPhone|iPad|iPod/i.test(userAgent);
 
         if (isAndroid || isIOS) {
-          // Keystone documents Nexus as the companion app. Pairing is
-          // completed by scanning the QR code displayed on the hardware.
-          // Use official store listings rather than guessing a URI scheme.
           const appStoreUrl = isAndroid
             ? "https://play.google.com/store/apps/details?id=com.keystone.wallet"
             : "https://apps.apple.com/us/app/keystone-nexus/id6742313403";
@@ -1035,13 +1030,48 @@ function WalletConnectContent({
         const isAndroid = /Android/i.test(userAgent);
         const isIOS = /iPhone|iPad|iPod/i.test(userAgent);
 
-        if (isAndroid || isIOS) {
-          // COLDCARD is an air-gapped Bitcoin signer, not an EVM
-          // WalletConnect app. Nunchuk is an officially compatible
-          // mobile companion for COLDCARD PSBT workflows.
-          const appStoreUrl = isAndroid
-            ? "https://play.google.com/store/apps/details?id=io.nunchuk.android"
-            : "https://apps.apple.com/us/app/nunchuk-bitcoin-wallet/id1563190073";
+        if (isAndroid) {
+          console.log(
+            "[Walletra] Attempting to open the installed Nunchuk Android app...",
+          );
+
+          const playStoreUrl =
+            "https://play.google.com/store/apps/details?id=io.nunchuk.android";
+
+          // Ask Android to launch Nunchuk directly.
+          // If Android cannot resolve the app, Chrome can use
+          // the browser_fallback_url to open its Play Store listing.
+          const nunchukIntentUrl =
+            "intent://#Intent;" +
+            "action=android.intent.action.MAIN;" +
+            "category=android.intent.category.LAUNCHER;" +
+            "package=io.nunchuk.android;" +
+            `S.browser_fallback_url=${encodeURIComponent(playStoreUrl)};` +
+            "end";
+
+          window.location.href = nunchukIntentUrl;
+
+          // Additional fallback for browsers that do not handle
+          // Android intent URLs. If the app has opened, the page
+          // should normally become hidden and this fallback is skipped.
+          window.setTimeout(() => {
+            if (document.visibilityState === "visible") {
+              console.log(
+                "[Walletra] Nunchuk did not take the browser to the background. Opening the Play Store listing.",
+              );
+
+              window.location.href = playStoreUrl;
+            }
+          }, 2000);
+
+          return;
+        }
+
+        if (isIOS) {
+          // iOS fallback: open the official Nunchuk App Store listing.
+          // No undocumented app URI scheme is assumed.
+          const appStoreUrl =
+            "https://apps.apple.com/us/app/nunchuk-bitcoin-wallet/id1563190073";
 
           window.location.href = appStoreUrl;
           return;
@@ -1058,8 +1088,6 @@ function WalletConnectContent({
       ----------------------------------------------- */
 
       if (selectedWallet === "BitBox") {
-        // BitBoxApp supports WalletConnect for Ethereum mainnet.
-        // The user must approve hardware actions on the BitBox02.
         await open({ view: "Connect" });
         return;
       }
@@ -1291,8 +1319,8 @@ function WalletConnectContent({
               : selectedWallet === "COLDCARD"
                 ? [
                     "COLDCARD is a Bitcoin-only air-gapped signer. It does not use EVM WalletConnect.",
-                    "Use a compatible Bitcoin wallet such as Nunchuk on mobile to coordinate with COLDCARD.",
-                    "Create or import public wallet data, prepare a PSBT, transfer it by a supported method, and verify transaction details on the COLDCARD screen before signing.",
+                    "On Android, Walletra attempts to open Nunchuk directly. If it cannot, the Google Play listing is opened.",
+                    "Use Nunchuk to coordinate a Bitcoin PSBT workflow with your COLDCARD. Verify transaction details on the hardware device before signing.",
                   ]
                 : selectedWallet === "BitBox"
                   ? [
@@ -1508,7 +1536,7 @@ function WalletConnectContent({
                                 : selectedWallet === "Keystone"
                                   ? "Open Keystone Nexus, then pair your Keystone hardware wallet by scanning its pairing QR code. Opening the app does not connect it to Walletra."
                                   : selectedWallet === "COLDCARD"
-                                    ? "COLDCARD uses Bitcoin PSBT workflows, not EVM WalletConnect. Use a compatible companion such as Nunchuk."
+                                    ? "COLDCARD uses Bitcoin PSBT workflows, not EVM WalletConnect. On Android, Walletra will try to open Nunchuk before falling back to its Play Store listing."
                                     : selectedWallet === "BitBox"
                                       ? "Connect through WalletConnect in BitBoxApp. Its WalletConnect support is currently limited to Ethereum mainnet."
                                       : `Select Connect ${selectedWallet} to open the connection window.`}
