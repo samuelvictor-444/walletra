@@ -917,6 +917,48 @@ function WalletConnectContent({
       }
 
       /* -----------------------------------------------
+         ELLIPAL MOBILE APP HANDOFF
+      ----------------------------------------------- */
+
+      if (selectedWallet === "ELLIPAL") {
+        console.log(
+          "[Walletra] Opening the ELLIPAL mobile app...",
+        );
+
+        const userAgent = navigator.userAgent;
+        const isAndroid = /Android/i.test(userAgent);
+        const isIOS = /iPhone|iPad|iPod/i.test(userAgent);
+
+        if (isAndroid || isIOS) {
+          const appStoreUrl = isAndroid
+            ? "https://play.google.com/store/apps/details?id=com.ellipal.wallet"
+            : "https://apps.apple.com/app/ellipal/id1426179665";
+
+          // ELLIPAL's registered mobile URI scheme opens the app.
+          // This is only an app-handoff test; it does not establish
+          // a WalletConnect session or prove that a cold wallet is connected.
+          window.location.href = "ellipal://";
+
+          // If the app did not take the browser to the background,
+          // fall back to the official store listing.
+          window.setTimeout(() => {
+            if (document.visibilityState === "visible") {
+              window.location.href = appStoreUrl;
+            }
+          }, 1600);
+
+          return;
+        }
+
+        // Desktop users can use Reown's WalletConnect QR flow.
+        await open({
+          view: "Connect",
+        });
+
+        return;
+      }
+
+      /* -----------------------------------------------
          TREZOR SUITE MOBILE / WALLETCONNECT
       ----------------------------------------------- */
 
@@ -1171,7 +1213,13 @@ function WalletConnectContent({
               "On mobile, select Tangem from the WalletConnect wallet list. On desktop, open Tangem Wallet and scan the QR code using its QR scanner or WalletConnect connection screen.",
               "Review Walletra's name, domain, requested permissions, and networks in Tangem, then approve. A Tangem card or ring is required for hardware authorization and signing.",
             ]
-          : [
+          : selectedWallet === "ELLIPAL"
+            ? [
+                "Tap Connect ELLIPAL to try opening the ELLIPAL mobile app.",
+                "If the app opens, return to Walletra afterward. This confirms only that the app handoff works.",
+                "A compatible ELLIPAL cold wallet is required to connect a cold account and approve hardware-backed signing requests.",
+              ]
+            : [
             "Choose how to connect in the window that opens.",
             "Approve the request inside your wallet.",
             "Come back here to verify your wallet.",
@@ -1374,7 +1422,9 @@ function WalletConnectContent({
                             ? "Select Connect Trezor to start WalletConnect. Trezor Suite may require your hardware device to be connected before you can approve the session."
                             : selectedWallet === "Tangem"
                               ? "Select Connect Tangem to start WalletConnect. Choose Tangem on mobile or scan the QR code from the Tangem app on desktop. Your Tangem card or ring is needed to authorize hardware actions."
-                              : `Select Connect ${selectedWallet} to open the connection window.`}
+                              : selectedWallet === "ELLIPAL"
+                                ? "Select Connect ELLIPAL to open its mobile app. Opening the app does not mean a wallet is connected; a compatible ELLIPAL cold wallet is needed for that."
+                                : `Select Connect ${selectedWallet} to open the connection window.`}
                     </p>
                   </div>
 
