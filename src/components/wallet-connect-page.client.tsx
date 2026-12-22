@@ -990,6 +990,10 @@ function WalletConnectContent({
    KEYSTONE NEXUS MOBILE COMPANION
 ----------------------------------------------- */
 
+      /* -----------------------------------------------
+     KEYSTONE NEXUS ANDROID APP LAUNCH
+  ----------------------------------------------- */
+
       if (selectedWallet === "Keystone") {
         const userAgent = navigator.userAgent;
         const isAndroid = /Android/i.test(userAgent);
@@ -997,30 +1001,33 @@ function WalletConnectContent({
 
         if (isAndroid) {
           console.log(
-            "[Walletra] Launching Keystone Nexus Android app...",
+            "[Walletra] Attempting to launch Keystone Nexus...",
           );
 
           const intentUrl =
-            "intent://#Intent;" +
+            "intent://launch/#Intent;" +
+            "package=com.keystone.wallet;" +
             "action=android.intent.action.MAIN;" +
             "category=android.intent.category.LAUNCHER;" +
-            "package=com.keystone.wallet;" +
             "end";
 
-          window.location.href = intentUrl;
+          const link = document.createElement("a");
+          link.href = intentUrl;
+          link.click();
+
           return;
         }
 
         if (isIOS) {
           window.location.href =
             "https://apps.apple.com/us/app/keystone-nexus/id6742313403";
+
           return;
         }
 
         await open({ view: "Connect" });
         return;
       }
-
 
       /* -----------------------------------------------
    COLDCARD + NUNCHUK (BITCOIN / PSBT)
