@@ -31,6 +31,7 @@ import {
   LoaderCircle,
   ShieldCheck,
 } from "lucide-react";
+
 import { WalletraHeader } from "@/components/walletra-header";
 
 import {
@@ -221,6 +222,7 @@ function InfoTile({
       <p className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/80">
         {label}
       </p>
+
       <p
         className={`mt-1.5 wrap-break-word text-sm font-semibold tracking-tight text-foreground ${mono ? "font-mono tracking-normal" : ""}`}
       >
@@ -841,6 +843,10 @@ function WalletConnectContent({
     try {
       localStorage.removeItem(disconnectStorageKey);
 
+      /* -----------------------------------------------
+         ATOMIC WALLET DIRECT CONNECTION
+      ----------------------------------------------- */
+
       if (selectedWallet === "Atomic Wallet") {
         const provider = atomicExtensionProvider;
 
@@ -912,8 +918,7 @@ function WalletConnectContent({
         return;
       }
 
-
-        /* -----------------------------------------------
+      /* -----------------------------------------------
          ELLIPAL MOBILE APP HANDOFF
       ----------------------------------------------- */
 
@@ -927,33 +932,19 @@ function WalletConnectContent({
         const isIOS = /iPhone|iPad|iPod/i.test(userAgent);
 
         if (isAndroid) {
-          const playStoreUrl =
-            "https://play.google.com/store/apps/details?id=com.ellipal.wallet";
+          console.log(
+            "[Walletra] Launching ELLIPAL using its app URI scheme...",
+          );
 
-          const ellipalIntentUrl =
-            "intent://#Intent;" +
-            "action=android.intent.action.MAIN;" +
-            "category=android.intent.category.LAUNCHER;" +
-            "package=com.ellipal.wallet;" +
-            `S.browser_fallback_url=${encodeURIComponent(playStoreUrl)};` +
-            "end";
-
-          window.location.href = ellipalIntentUrl;
-
-          window.setTimeout(() => {
-            if (document.visibilityState === "visible") {
-              console.log(
-                "[Walletra] ELLIPAL did not open. Redirecting to Google Play.",
-              );
-
-              window.location.href = playStoreUrl;
-            }
-          }, 2000);
+          // Direct app launch attempt.
+          // No automatic Play Store redirect.
+          window.location.href = "ellipal:";
 
           return;
         }
 
         if (isIOS) {
+          // iOS app listing fallback.
           window.location.href =
             "https://apps.apple.com/app/ellipal/id1426179665";
 
@@ -1035,51 +1026,32 @@ function WalletConnectContent({
             "[Walletra] Attempting to open the installed Nunchuk Android app...",
           );
 
-          const playStoreUrl =
-            "https://play.google.com/store/apps/details?id=io.nunchuk.android";
-
-          // Ask Android to launch Nunchuk directly.
-          // If Android cannot resolve the app, Chrome can use
-          // the browser_fallback_url to open its Play Store listing.
+          // Launch Nunchuk using its Android package.
+          // No Play Store fallback is included.
           const nunchukIntentUrl =
             "intent://#Intent;" +
             "action=android.intent.action.MAIN;" +
             "category=android.intent.category.LAUNCHER;" +
             "package=io.nunchuk.android;" +
-            `S.browser_fallback_url=${encodeURIComponent(playStoreUrl)};` +
             "end";
 
           window.location.href = nunchukIntentUrl;
-
-          // Additional fallback for browsers that do not handle
-          // Android intent URLs. If the app has opened, the page
-          // should normally become hidden and this fallback is skipped.
-          window.setTimeout(() => {
-            if (document.visibilityState === "visible") {
-              console.log(
-                "[Walletra] Nunchuk did not take the browser to the background. Opening the Play Store listing.",
-              );
-
-              window.location.href = playStoreUrl;
-            }
-          }, 2000);
 
           return;
         }
 
         if (isIOS) {
-          // iOS fallback: open the official Nunchuk App Store listing.
-          // No undocumented app URI scheme is assumed.
-          const appStoreUrl =
+          // iOS App Store listing.
+          window.location.href =
             "https://apps.apple.com/us/app/nunchuk-bitcoin-wallet/id1563190073";
 
-          window.location.href = appStoreUrl;
           return;
         }
 
         setError(
           "COLDCARD is a Bitcoin-only, air-gapped signer and does not connect through Reown EVM WalletConnect. Use a compatible Bitcoin wallet such as Nunchuk or Sparrow to prepare PSBTs, then review and sign them on your COLDCARD.",
         );
+
         return;
       }
 
@@ -1091,6 +1063,10 @@ function WalletConnectContent({
         await open({ view: "Connect" });
         return;
       }
+
+      /* -----------------------------------------------
+         SAFEPAL EXTENSION
+      ----------------------------------------------- */
 
       if (selectedWallet === "SafePal") {
         const provider = window.safepalProvider;
@@ -1306,7 +1282,7 @@ function WalletConnectContent({
             ]
           : selectedWallet === "ELLIPAL"
             ? [
-                "Tap Connect ELLIPAL to try opening the ELLIPAL mobile app.",
+                "Tap Connect ELLIPAL to attempt to open the installed ELLIPAL mobile app.",
                 "If the app opens, return to Walletra afterward. This confirms only that the app handoff works.",
                 "A compatible ELLIPAL cold wallet is required to connect a cold account and approve hardware-backed signing requests.",
               ]
@@ -1319,7 +1295,7 @@ function WalletConnectContent({
               : selectedWallet === "COLDCARD"
                 ? [
                     "COLDCARD is a Bitcoin-only air-gapped signer. It does not use EVM WalletConnect.",
-                    "On Android, Walletra attempts to open Nunchuk directly. If it cannot, the Google Play listing is opened.",
+                    "On Android, Walletra attempts to launch the installed Nunchuk app directly without sending you to Google Play.",
                     "Use Nunchuk to coordinate a Bitcoin PSBT workflow with your COLDCARD. Verify transaction details on the hardware device before signing.",
                   ]
                 : selectedWallet === "BitBox"
@@ -1341,7 +1317,9 @@ function WalletConnectContent({
       <main className="flex min-h-[calc(100dvh-4.5rem)] items-center px-3.5 py-5 sm:px-6 sm:py-8 lg:min-h-[calc(100vh-4.5rem)] lg:py-6">
         <div className="mx-auto w-full max-w-4xl">
           <div className="flex min-h-[560px] flex-col overflow-hidden rounded-[22px] border border-border/80 bg-card shadow-lg shadow-black/[0.05] ring-1 ring-black/[0.02] sm:min-h-0 sm:rounded-[28px] sm:shadow-xl sm:shadow-black/[0.06] lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-            {/* IDENTITY: icon + title + status (always visible) */}
+
+            {/* IDENTITY: icon + title + status */}
+
             <section
               aria-labelledby="wallet-title"
               className="flex flex-col border-b border-border bg-gradient-to-b from-muted/50 to-muted/10 p-5 sm:p-8 lg:border-b-0 lg:border-r lg:p-8"
@@ -1366,7 +1344,9 @@ function WalletConnectContent({
                     Connect {selectedWallet}
                   </h1>
 
-                  <div className="mt-1.5 sm:mt-2">{statusPill}</div>
+                  <div className="mt-1.5 sm:mt-2">
+                    {statusPill}
+                  </div>
                 </div>
               </div>
 
@@ -1385,6 +1365,7 @@ function WalletConnectContent({
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-foreground/[0.06] text-xs font-bold text-foreground ring-1 ring-border/60">
                       {index + 1}
                     </span>
+
                     <span className="pt-0.5 leading-snug text-muted-foreground">
                       {step}
                     </span>
@@ -1402,6 +1383,7 @@ function WalletConnectContent({
             </section>
 
             {/* RIGHT: state + actions */}
+
             <section
               aria-live="polite"
               className="flex flex-1 flex-col justify-center p-5 sm:p-8 lg:justify-start lg:p-8"
@@ -1412,6 +1394,7 @@ function WalletConnectContent({
                     <h2 className="text-base font-bold tracking-tight sm:text-lg">
                       Wallet connected
                     </h2>
+
                     <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
                       Your {selectedWallet} wallet is linked.
                       Verify it to continue.
@@ -1451,7 +1434,9 @@ function WalletConnectContent({
                   </div>
 
                   <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-                    <InfoTile label="Network">{networkName}</InfoTile>
+                    <InfoTile label="Network">
+                      {networkName}
+                    </InfoTile>
 
                     <InfoTile
                       label={
@@ -1522,6 +1507,7 @@ function WalletConnectContent({
                         ? "Another wallet is connected"
                         : "Ready to connect"}
                     </h2>
+
                     <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
                       {anotherWalletIsConnected
                         ? "Disconnect it before connecting a different wallet."
@@ -1532,11 +1518,11 @@ function WalletConnectContent({
                             : selectedWallet === "Tangem"
                               ? "Select Connect Tangem to start WalletConnect. Choose Tangem on mobile or scan the QR code from the Tangem app on desktop. Your Tangem card or ring is needed to authorize hardware actions."
                               : selectedWallet === "ELLIPAL"
-                                ? "Select Connect ELLIPAL to open its mobile app. Opening the app does not mean a wallet is connected; a compatible ELLIPAL cold wallet is needed for that."
+                                ? "Select Connect ELLIPAL to attempt to open the installed mobile app. Opening the app does not mean a wallet is connected; a compatible ELLIPAL cold wallet is needed for that."
                                 : selectedWallet === "Keystone"
                                   ? "Open Keystone Nexus, then pair your Keystone hardware wallet by scanning its pairing QR code. Opening the app does not connect it to Walletra."
                                   : selectedWallet === "COLDCARD"
-                                    ? "COLDCARD uses Bitcoin PSBT workflows, not EVM WalletConnect. On Android, Walletra will try to open Nunchuk before falling back to its Play Store listing."
+                                    ? "COLDCARD uses Bitcoin PSBT workflows, not EVM WalletConnect. On Android, Walletra will attempt to open Nunchuk directly without automatically opening Google Play."
                                     : selectedWallet === "BitBox"
                                       ? "Connect through WalletConnect in BitBoxApp. Its WalletConnect support is currently limited to Ethereum mainnet."
                                       : `Select Connect ${selectedWallet} to open the connection window.`}
@@ -1628,6 +1614,7 @@ function WalletConnectContent({
                         className="mt-0.5 shrink-0"
                         aria-hidden="true"
                       />
+
                       <span className="min-w-0 wrap-break-word">
                         {error}
                       </span>
