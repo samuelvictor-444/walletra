@@ -1060,33 +1060,42 @@ function WalletConnectContent({
         return;
       }
 
+      // if (selectedWallet === "ELLIPAL") {
+      //   const userAgent = navigator.userAgent;
+      //   const isAndroid = /Android/i.test(userAgent);
+      //   const isIOS = /iPhone|iPad|iPod/i.test(userAgent);
+
+      //   if (isAndroid) {
+      //     console.log("[Walletra] Opening ELLIPAL...");
+
+      //     window.location.href =
+      //       "intent://#Intent;" +
+      //       "package=com.ellipal.wallet;" +
+      //       "action=android.intent.action.MAIN;" +
+      //       "category=android.intent.category.LAUNCHER;" +
+      //       "end";
+
+      //     return;
+      //   }
+
+      //   if (isIOS) {
+      //     window.location.href =
+      //       "https://apps.apple.com/app/ellipal/id1443677185";
+      //     return;
+      //   }
+
+      //   await open({ view: "Connect" });
+      //   return;
+      // }
+
       if (selectedWallet === "ELLIPAL") {
-        const userAgent = navigator.userAgent;
-        const isAndroid = /Android/i.test(userAgent);
-        const isIOS = /iPhone|iPad|iPod/i.test(userAgent);
+  console.log(
+    "[Walletra] Starting ELLIPAL connection through Reown WalletConnect...",
+  );
 
-        if (isAndroid) {
-          console.log("[Walletra] Opening ELLIPAL...");
-
-          window.location.href =
-            "intent://#Intent;" +
-            "package=com.ellipal.wallet;" +
-            "action=android.intent.action.MAIN;" +
-            "category=android.intent.category.LAUNCHER;" +
-            "end";
-
-          return;
-        }
-
-        if (isIOS) {
-          window.location.href =
-            "https://apps.apple.com/app/ellipal/id1443677185";
-          return;
-        }
-
-        await open({ view: "Connect" });
-        return;
-      }
+  await open({ view: "Connect" });
+  return;
+}
 
       /* -----------------------------------------------
          TREZOR SUITE MOBILE / WALLETCONNECT
