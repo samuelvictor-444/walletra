@@ -1,4 +1,3 @@
-
 import { Link, createFileRoute } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -222,7 +221,7 @@ function LandingPage() {
               <h2>Made for people exploring Web3.</h2>
 
               <p>
-                We’ll share community feedback here as it becomes available.
+                We'll share community feedback here as it becomes available.
               </p>
             </header>
 

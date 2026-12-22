@@ -16,6 +16,9 @@ import {
   wagmiConfig,
 } from "@/lib/reown.client";
 
+import { EthereumProvider } from "@walletconnect/ethereum-provider";
+import { QRCodeSVG } from "qrcode.react";
+
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
@@ -60,6 +63,11 @@ interface WalletProvider {
     event: string,
     listener: (...args: unknown[]) => void,
   ): void;
+}
+
+interface BitBoxWalletConnectProvider extends WalletProvider {
+  connect(): Promise<void>;
+  disconnect(): Promise<void>;
 }
 
 interface EIP6963ProviderInfo {
@@ -178,10 +186,6 @@ function getSelectedWalletMark(
 
 /* -------------------------------------------------------
    ANDROID INTENT URL BUILDER
-
-   Shared by every wallet that launches an installed Android
-   app directly, so the intent string is built the same way
-   in exactly one place.
 ------------------------------------------------------- */
 
 function buildAndroidIntentUrl(packageName: string): string {
@@ -329,8 +333,6 @@ function WalletConnectContent({
 
   const [error, setError] = useState("");
 
-  // Informational copy (e.g. "COLDCARD needs Nunchuk") that is
-  // NOT a failure, so it must never render in the red error box.
   const [notice, setNotice] = useState("");
 
   const [copied, setCopied] = useState(false);
@@ -368,12 +370,23 @@ function WalletConnectContent({
     useState("");
 
   /* -------------------------------------------------------
-     EXTERNAL APP LAUNCH TIMER
+     BITBOX WALLETCONNECT STATE
+  ------------------------------------------------------- */
 
-     Tracks the single pending fallback timeout used by
-     attemptMobileAppLaunch, so a later attempt or an unmount
-     can always cancel a stale one instead of leaving it to
-     fire against unmounted state.
+  const bitBoxProviderRef =
+    useRef<BitBoxWalletConnectProvider | null>(null);
+
+  const [bitBoxAddress, setBitBoxAddress] = useState("");
+
+  const [bitBoxChainId, setBitBoxChainId] = useState("");
+
+  const [bitBoxUri, setBitBoxUri] = useState("");
+
+  const [bitBoxUriCopied, setBitBoxUriCopied] =
+    useState(false);
+
+  /* -------------------------------------------------------
+     EXTERNAL APP LAUNCH TIMER
   ------------------------------------------------------- */
 
   const appLaunchTimeoutRef = useRef<number | null>(null);
@@ -389,28 +402,6 @@ function WalletConnectContent({
 
   /* -------------------------------------------------------
      ATTEMPT TO LAUNCH AN EXTERNAL WALLET APP
-
-     Used by any cold wallet that hands off to its own native
-     app (ELLIPAL, Keystone, COLDCARD's Nunchuk companion)
-     instead of using Reown's WalletConnect flow.
-
-     - On Android: fires the intent URL, then waits briefly to
-       see whether the tab is backgrounded (app opened) before
-       deciding whether to show the fallback notice. The caller
-       awaits this, so the "Connecting..." state on the button
-       stays correct for the whole attempt instead of clearing
-       the instant the redirect is kicked off.
-     - On iOS: there is no confirmed custom URL scheme for these
-       wallets, so this goes straight to the App Store listing
-       rather than guessing at a scheme that may not exist.
-     - Everywhere else (desktop, or an unrecognized platform):
-       shows the fallback message as a neutral notice, since
-       there is nothing meaningful to launch.
-
-     This cannot be certain the app actually opened (no browser
-     API confirms that), so a backgrounded tab is treated as
-     "likely opened" and a tab that stays visible past the
-     timeout is treated as "likely did not open."
   ------------------------------------------------------- */
 
   function attemptMobileAppLaunch({
@@ -767,6 +758,146 @@ function WalletConnectContent({
   }, []);
 
   /* -------------------------------------------------------
+     BITBOX WALLETCONNECT CONNECTION
+  ------------------------------------------------------- */
+
+  async function connectBitBox() {
+    const projectId =
+      import.meta.env["VITE_REOWN_PROJECT_ID"]
+
+    if (!projectId) {
+      throw new Error(
+        "The Reown project ID is missing. Check VITE_REOWN_PROJECT_ID in your environment variables.",
+      );
+    }
+
+    setBitBoxUri("");
+    setBitBoxUriCopied(false);
+    setBitBoxAddress("");
+    setBitBoxChainId("");
+
+    let provider = bitBoxProviderRef.current;
+
+    if (!provider) {
+      const walletConnectProvider =
+        await EthereumProvider.init({
+          projectId,
+
+          optionalChains: [
+            1,
+            42161,
+            8453,
+            10,
+            11155111,
+          ],
+
+          showQrModal: false,
+
+          methods: [
+            "personal_sign",
+            "eth_signTypedData",
+            "eth_signTypedData_v4",
+          ],
+
+          events: [
+            "accountsChanged",
+            "chainChanged",
+          ],
+
+          metadata: {
+            name: "Walletra",
+            description: "Your wallet. Your Web3.",
+            url: "https://waletra.vercel.app",
+            icons: [
+              "https://waletra.vercel.app/favicon.ico",
+            ],
+          },
+        });
+
+      provider =
+        walletConnectProvider as unknown as BitBoxWalletConnectProvider;
+
+      bitBoxProviderRef.current = provider;
+    }
+
+    const handleDisplayUri = (...args: unknown[]) => {
+      const uri = args[0];
+
+      if (typeof uri === "string") {
+        // The URI is a private pairing credential.
+        // Do not log it or send it to an external service.
+        setBitBoxUri(uri);
+      }
+    };
+
+    const handleAccountsChanged = (...args: unknown[]) => {
+      const accounts = args[0];
+
+      if (!Array.isArray(accounts)) return;
+
+      const account =
+        typeof accounts[0] === "string"
+          ? accounts[0]
+          : "";
+
+      setBitBoxAddress(account);
+    };
+
+    const handleChainChanged = (...args: unknown[]) => {
+      const chain = args[0];
+
+      if (typeof chain === "string") {
+        setBitBoxChainId(chain);
+      } else if (typeof chain === "number") {
+        setBitBoxChainId(`0x${chain.toString(16)}`);
+      }
+    };
+
+    provider.on?.("display_uri", handleDisplayUri);
+    provider.on?.("accountsChanged", handleAccountsChanged);
+    provider.on?.("chainChanged", handleChainChanged);
+
+    try {
+      // Starts the WalletConnect pairing process.
+      // The display_uri event supplies the QR value.
+      await provider.connect();
+
+      const accounts = await provider.request({
+        method: "eth_accounts",
+      });
+
+      if (
+        !Array.isArray(accounts) ||
+        typeof accounts[0] !== "string"
+      ) {
+        throw new Error(
+          "BitBox did not return an Ethereum account. Open BitBoxApp, select your Ethereum account, and approve the WalletConnect session.",
+        );
+      }
+
+      setBitBoxAddress(accounts[0]);
+
+      const network = await provider.request({
+        method: "eth_chainId",
+      });
+
+      if (typeof network === "string") {
+        setBitBoxChainId(network);
+      } else if (typeof network === "number") {
+        setBitBoxChainId(`0x${network.toString(16)}`);
+      }
+
+      setBitBoxUri("");
+
+      console.log(
+        "[Walletra] BitBox WalletConnect session established.",
+      );
+    } catch (err) {
+      throw err;
+    }
+  }
+
+  /* -------------------------------------------------------
      ACTIVE NETWORK
   ------------------------------------------------------- */
 
@@ -775,7 +906,9 @@ function WalletConnectContent({
   );
 
   const activeNamespace =
-    atomicExtensionAddress || safePalExtensionAddress
+    bitBoxAddress ||
+    atomicExtensionAddress ||
+    safePalExtensionAddress
       ? "eip155"
       : activeNetworkId.startsWith("solana:")
         ? "solana"
@@ -791,12 +924,14 @@ function WalletConnectContent({
   ------------------------------------------------------- */
 
   const isConnected =
+    Boolean(bitBoxAddress) ||
     Boolean(atomicExtensionAddress) ||
     Boolean(safePalExtensionAddress) ||
     evmAccount.isConnected ||
     solanaAccount.isConnected;
 
   const address =
+    bitBoxAddress ||
     atomicExtensionAddress ||
     safePalExtensionAddress ||
     (activeNamespace === "solana"
@@ -876,13 +1011,15 @@ function WalletConnectContent({
   ------------------------------------------------------- */
 
   const detectedWalletName =
-    atomicExtensionAddress
-      ? "Atomic Wallet"
-      : safePalExtensionAddress
-        ? "SafePal"
-        : walletInfo?.name?.trim() ||
-        connector?.name?.trim() ||
-        "";
+    bitBoxAddress
+      ? "BitBox"
+      : atomicExtensionAddress
+        ? "Atomic Wallet"
+        : safePalExtensionAddress
+          ? "SafePal"
+          : walletInfo?.name?.trim() ||
+            connector?.name?.trim() ||
+            "";
 
   const normalizedDetectedWallet =
     normalizeWalletName(detectedWalletName);
@@ -912,12 +1049,13 @@ function WalletConnectContent({
 
   const chainIdHex =
     activeNamespace === "eip155"
-      ? atomicExtensionChainId ||
-      safePalExtensionChainId ||
-      (chainId ? `0x${chainId.toString(16)}` : "") ||
-      (caipNetwork?.id
-        ? `0x${Number(caipNetwork.id).toString(16)}`
-        : "")
+      ? bitBoxChainId ||
+        atomicExtensionChainId ||
+        safePalExtensionChainId ||
+        (chainId ? `0x${chainId.toString(16)}` : "") ||
+        (caipNetwork?.id
+          ? `0x${Number(caipNetwork.id).toString(16)}`
+          : "")
       : "";
 
   const solanaNetworkReference =
@@ -959,7 +1097,7 @@ function WalletConnectContent({
       ? `Solana (${solanaClusterName})`
       : numericChainId
         ? evmNetworkNames[numericChainId] ??
-        getNetworkName(chainIdHex)
+          getNetworkName(chainIdHex)
         : caipNetwork?.name ?? "Unknown Network";
 
   const displayedChainId =
@@ -1006,11 +1144,6 @@ function WalletConnectContent({
           method: "eth_requestAccounts",
         });
 
-        console.log(
-          "[Walletra] Atomic Wallet accounts:",
-          accounts,
-        );
-
         if (
           !Array.isArray(accounts) ||
           typeof accounts[0] !== "string"
@@ -1045,14 +1178,10 @@ function WalletConnectContent({
       }
 
       /* -----------------------------------------------
-         LEDGER WALLET MOBILE / WALLETCONNECT
+         LEDGER WALLET
       ----------------------------------------------- */
 
       if (selectedWallet === "Ledger") {
-        console.log(
-          "[Walletra] Starting Ledger Wallet connection through Reown WalletConnect...",
-        );
-
         await open({
           view: "Connect",
         });
@@ -1060,52 +1189,20 @@ function WalletConnectContent({
         return;
       }
 
-      // if (selectedWallet === "ELLIPAL") {
-      //   const userAgent = navigator.userAgent;
-      //   const isAndroid = /Android/i.test(userAgent);
-      //   const isIOS = /iPhone|iPad|iPod/i.test(userAgent);
-
-      //   if (isAndroid) {
-      //     console.log("[Walletra] Opening ELLIPAL...");
-
-      //     window.location.href =
-      //       "intent://#Intent;" +
-      //       "package=com.ellipal.wallet;" +
-      //       "action=android.intent.action.MAIN;" +
-      //       "category=android.intent.category.LAUNCHER;" +
-      //       "end";
-
-      //     return;
-      //   }
-
-      //   if (isIOS) {
-      //     window.location.href =
-      //       "https://apps.apple.com/app/ellipal/id1443677185";
-      //     return;
-      //   }
-
-      //   await open({ view: "Connect" });
-      //   return;
-      // }
+      /* -----------------------------------------------
+         ELLIPAL WALLET
+      ----------------------------------------------- */
 
       if (selectedWallet === "ELLIPAL") {
-  console.log(
-    "[Walletra] Starting ELLIPAL connection through Reown WalletConnect...",
-  );
-
-  await open({ view: "Connect" });
-  return;
-}
+        await open({ view: "Connect" });
+        return;
+      }
 
       /* -----------------------------------------------
-         TREZOR SUITE MOBILE / WALLETCONNECT
+         TREZOR WALLET
       ----------------------------------------------- */
 
       if (selectedWallet === "Trezor") {
-        console.log(
-          "[Walletra] Starting Trezor Suite connection through Reown WalletConnect...",
-        );
-
         await open({
           view: "Connect",
         });
@@ -1114,21 +1211,16 @@ function WalletConnectContent({
       }
 
       /* -----------------------------------------------
-         TANGEM WALLET MOBILE / WALLETCONNECT
+         TANGEM WALLET
       ----------------------------------------------- */
 
       if (selectedWallet === "Tangem") {
-        console.log(
-          "[Walletra] Starting Tangem Wallet connection through Reown WalletConnect...",
-        );
-
         await open({
           view: "Connect",
         });
 
         return;
       }
-
 
       /* -----------------------------------------------
          KEYSTONE NEXUS MOBILE APP HANDOFF
@@ -1148,15 +1240,9 @@ function WalletConnectContent({
           return;
         }
 
-        console.log(
-          "[Walletra] Opening desktop wallet connection...",
-        );
-
         await open({ view: "Connect" });
         return;
       }
-
-
 
       /* -----------------------------------------------
          COLDCARD + NUNCHUK MOBILE APP HANDOFF
@@ -1168,10 +1254,6 @@ function WalletConnectContent({
         const isIOS = /iPhone|iPad|iPod/i.test(userAgent);
 
         if (isAndroid) {
-          console.log(
-            "[Walletra] Opening Nunchuk for COLDCARD...",
-          );
-
           const intentUrl =
             "intent://#Intent;" +
             "scheme=bitcoin;" +
@@ -1196,24 +1278,17 @@ function WalletConnectContent({
         return;
       }
 
+      /* -----------------------------------------------
+         BITBOX WALLETCONNECT
+      ----------------------------------------------- */
+
       if (selectedWallet === "BitBox") {
-        const userAgent = navigator.userAgent;
-        const isAndroid = /Android/i.test(userAgent);
-        const isIOS = /iPhone|iPad|iPod/i.test(userAgent);
+        console.log(
+          "[Walletra] Starting BitBox WalletConnect...",
+        );
 
-        if (isAndroid) {
-          console.log("[Walletra] Opening BitBoxApp...");
-          window.location.href = "aopp://";
-          return;
-        }
+        await connectBitBox();
 
-        if (isIOS) {
-          window.location.href =
-            "https://apps.apple.com/app/bitboxapp/id1446947799";
-          return;
-        }
-
-        await open({ view: "Connect" });
         return;
       }
 
@@ -1232,11 +1307,6 @@ function WalletConnectContent({
           const accounts = await provider.request({
             method: "eth_requestAccounts",
           });
-
-          console.log(
-            "[Walletra] SafePal accounts:",
-            accounts,
-          );
 
           if (
             !Array.isArray(accounts) ||
@@ -1330,6 +1400,29 @@ function WalletConnectContent({
         "true",
       );
 
+      /* Disconnect BitBox WalletConnect session. */
+
+      if (
+        selectedWallet === "BitBox" &&
+        bitBoxProviderRef.current
+      ) {
+        try {
+          await bitBoxProviderRef.current.disconnect();
+        } catch (bitBoxError) {
+          console.warn(
+            "[Walletra] BitBox disconnect request:",
+            bitBoxError,
+          );
+        }
+
+        bitBoxProviderRef.current = null;
+
+        setBitBoxAddress("");
+        setBitBoxChainId("");
+        setBitBoxUri("");
+        setBitBoxUriCopied(false);
+      }
+
       if (
         evmAccount.isConnected ||
         solanaAccount.isConnected
@@ -1386,6 +1479,28 @@ function WalletConnectContent({
   }
 
   /* -------------------------------------------------------
+     COPY BITBOX WALLETCONNECT URI
+  ------------------------------------------------------- */
+
+  async function handleCopyBitBoxUri() {
+    if (!bitBoxUri) return;
+
+    try {
+      await navigator.clipboard.writeText(bitBoxUri);
+
+      setBitBoxUriCopied(true);
+
+      window.setTimeout(() => {
+        setBitBoxUriCopied(false);
+      }, 1800);
+    } catch {
+      setError(
+        "Could not copy the connection URI. Please scan the QR code instead.",
+      );
+    }
+  }
+
+  /* -------------------------------------------------------
      PAGE UI
   ------------------------------------------------------- */
 
@@ -1417,51 +1532,51 @@ function WalletConnectContent({
   const steps =
     selectedWallet === "Ledger"
       ? [
-        "Choose Ledger from the wallet list in the Reown connection window.",
-        "On mobile, Ledger Wallet should open so you can select an account and review the request.",
-        "Approve the connection in Ledger Wallet, then return here to verify your wallet.",
-      ]
+          "Choose Ledger from the wallet list in the Reown connection window.",
+          "On mobile, Ledger Wallet should open so you can select an account and review the request.",
+          "Approve the connection in Ledger Wallet, then return here to verify your wallet.",
+        ]
       : selectedWallet === "Trezor"
         ? [
-          "Tap Connect Trezor to open the Reown connection window and start a WalletConnect session.",
-          "On mobile, open Trezor Suite and connect your Trezor device. Its WalletConnect controls are available after a compatible device is connected.",
-          "In Trezor Suite, open Settings > Connections > Add WalletConnect, then scan the QR code or use the connection link when offered. Approve the request in Suite and on your device.",
-        ]
+            "Tap Connect Trezor to open the Reown connection window and start a WalletConnect session.",
+            "On mobile, open Trezor Suite and connect your Trezor device. Its WalletConnect controls are available after a compatible device is connected.",
+            "In Trezor Suite, open Settings > Connections > Add WalletConnect, then scan the QR code or use the connection link when offered. Approve the request in Suite and on your device.",
+          ]
         : selectedWallet === "Tangem"
           ? [
-            "Tap Connect Tangem and choose WalletConnect in the connection window.",
-            "On mobile, select Tangem from the WalletConnect wallet list. On desktop, open Tangem Wallet and scan the QR code using its QR scanner or WalletConnect connection screen.",
-            "Review Walletra's name, domain, requested permissions, and networks in Tangem, then approve. A Tangem card or ring is required for hardware authorization and signing.",
-          ]
+              "Tap Connect Tangem and choose WalletConnect in the connection window.",
+              "On mobile, select Tangem from the WalletConnect wallet list. On desktop, open Tangem Wallet and scan the QR code using its QR scanner or WalletConnect connection screen.",
+              "Review Walletra's name, domain, requested permissions, and networks in Tangem, then approve. A Tangem card or ring is required for hardware authorization and signing.",
+            ]
           : selectedWallet === "ELLIPAL"
             ? [
-              "Tap Connect ELLIPAL to attempt to open the installed ELLIPAL mobile app.",
-              "If the app opens, return to Walletra afterward. This confirms only that the app handoff works.",
-              "A compatible ELLIPAL cold wallet is required to connect a cold account and approve hardware-backed signing requests.",
-            ]
+                "Tap Connect ELLIPAL to open the Reown connection window.",
+                "Choose ELLIPAL from the WalletConnect wallet list or scan the WalletConnect QR code in the app.",
+                "Approve the session in ELLIPAL. A compatible ELLIPAL cold wallet is required for hardware-backed signing.",
+              ]
             : selectedWallet === "Keystone"
               ? [
-                "Tap Connect Keystone to attempt to open the installed Keystone Nexus app, or the official app listing if it isn't installed.",
-                "On your Keystone hardware wallet, open the Keystone Nexus pairing option to display its QR code.",
-                "In Nexus, choose Scan to connect and scan the QR code. App launch or pairing alone does not establish a Walletra dApp session.",
-              ]
+                  "Tap Connect Keystone to attempt to open the installed Keystone Nexus app.",
+                  "On your Keystone hardware wallet, open the Keystone Nexus pairing option to display its QR code.",
+                  "In Nexus, choose Scan to connect and scan the QR code. App launch or pairing alone does not establish a Walletra dApp session.",
+                ]
               : selectedWallet === "COLDCARD"
                 ? [
-                  "COLDCARD is a Bitcoin-only air-gapped signer. It does not use EVM WalletConnect.",
-                  "Tap Connect COLDCARD to attempt to open the installed Nunchuk app, or its app listing if it isn't installed.",
-                  "Use Nunchuk to coordinate a Bitcoin PSBT workflow with your COLDCARD. Verify transaction details on the hardware device before signing.",
-                ]
+                    "COLDCARD is a Bitcoin-only air-gapped signer. It does not use EVM WalletConnect.",
+                    "Tap Connect COLDCARD to attempt to open the installed Nunchuk app, or its app listing if it isn't installed.",
+                    "Use Nunchuk to coordinate a Bitcoin PSBT workflow with your COLDCARD. Verify transaction details on the hardware device before signing.",
+                  ]
                 : selectedWallet === "BitBox"
                   ? [
-                    "Tap Connect BitBox to open the Reown connection window.",
-                    "In BitBoxApp, open your Ethereum account and choose WalletConnect. Scan the QR code or use the connection URI.",
-                    "BitBox WalletConnect currently supports Ethereum mainnet. Approve the session in BitBoxApp and confirm hardware actions on your BitBox02.",
-                  ]
+                      "Tap Connect BitBox to generate a WalletConnect QR code.",
+                      "In BitBoxApp, open your Ethereum account and choose WalletConnect → New connection.",
+                      "Scan the QR code or paste the connection URI, then approve the session in BitBoxApp.",
+                    ]
                   : [
-                    "Choose how to connect in the window that opens.",
-                    "Approve the request inside your wallet.",
-                    "Come back here to verify your wallet.",
-                  ];
+                      "Choose how to connect in the window that opens.",
+                      "Approve the request inside your wallet.",
+                      "Come back here to verify your wallet.",
+                    ];
 
   return (
     <div className="wallet-connect-page min-h-screen bg-background">
@@ -1671,13 +1786,13 @@ function WalletConnectContent({
                             : selectedWallet === "Tangem"
                               ? "Select Connect Tangem to start WalletConnect. Choose Tangem on mobile or scan the QR code from the Tangem app on desktop. Your Tangem card or ring is needed to authorize hardware actions."
                               : selectedWallet === "ELLIPAL"
-                                ? "Select Connect ELLIPAL to attempt to open the installed mobile app. Opening the app does not mean a wallet is connected; a compatible ELLIPAL cold wallet is needed for that."
+                                ? "Select Connect ELLIPAL to start the connection process. Approve the session in ELLIPAL using its WalletConnect feature."
                                 : selectedWallet === "Keystone"
                                   ? "Select Connect Keystone to attempt to open Keystone Nexus, then pair your hardware wallet by scanning its pairing QR code. Opening the app does not connect it to Walletra."
                                   : selectedWallet === "COLDCARD"
                                     ? "COLDCARD uses Bitcoin PSBT workflows, not EVM WalletConnect. Select Connect COLDCARD to attempt to open Nunchuk."
                                     : selectedWallet === "BitBox"
-                                      ? "Connect through WalletConnect in BitBoxApp. Its WalletConnect support is currently limited to Ethereum mainnet."
+                                      ? "Walletra will generate a WalletConnect QR code. Scan it in BitBoxApp using your Ethereum account's WalletConnect feature."
                                       : `Select Connect ${selectedWallet} to open the connection window.`}
                     </p>
                   </div>
@@ -1757,7 +1872,7 @@ function WalletConnectContent({
                       </div>
                     )}
 
-                  {/* NEUTRAL NOTICE: informational, never a failure */}
+                  {/* NEUTRAL NOTICE */}
 
                   {notice && (
                     <div
@@ -1792,6 +1907,59 @@ function WalletConnectContent({
                     </div>
                   )}
 
+                  {/* BITBOX WALLETCONNECT QR CODE */}
+
+                  {selectedWallet === "BitBox" &&
+                    bitBoxUri &&
+                    !isConnected && (
+                      <div className="rounded-xl border border-border bg-muted/30 p-4 text-center">
+                        <h3 className="text-sm font-bold text-foreground">
+                          Scan with BitBoxApp
+                        </h3>
+
+                        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                          Open your Ethereum account in BitBoxApp,
+                          choose WalletConnect, then scan this QR
+                          code.
+                        </p>
+
+                        <div className="mx-auto mt-4 flex w-fit items-center justify-center rounded-xl bg-white p-3">
+                          <QRCodeSVG
+                            value={bitBoxUri}
+                            size={220}
+                            level="M"
+                            includeMargin
+                          />
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            void handleCopyBitBoxUri();
+                          }}
+                          className={`${SECONDARY_BUTTON} mt-4`}
+                        >
+                          {bitBoxUriCopied ? (
+                            <>
+                              <Check size={16} aria-hidden="true" />
+                              URI copied
+                            </>
+                          ) : (
+                            <>
+                              <Copy size={16} aria-hidden="true" />
+                              Copy connection URI
+                            </>
+                          )}
+                        </button>
+
+                        <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
+                          Keep this QR code and connection URI
+                          private. Only scan it with your own
+                          BitBoxApp.
+                        </p>
+                      </div>
+                    )}
+
                   {!anotherWalletIsConnected && (
                     <button
                       type="button"
@@ -1813,7 +1981,10 @@ function WalletConnectContent({
                             className="animate-spin motion-reduce:animate-none"
                             aria-hidden="true"
                           />
-                          Connecting...
+                          {selectedWallet === "BitBox" &&
+                          bitBoxUri
+                            ? "Waiting for BitBox approval..."
+                            : "Connecting..."}
                         </>
                       ) : (
                         <>
