@@ -937,6 +937,28 @@ function WalletConnectContent({
         return;
       }
 
+      /* -----------------------------------------------
+         TANGEM WALLET MOBILE / WALLETCONNECT
+      ----------------------------------------------- */
+
+      if (selectedWallet === "Tangem") {
+        console.log(
+          "[Walletra] Starting Tangem Wallet connection through Reown WalletConnect...",
+        );
+
+        // Tangem connects to dApps through WalletConnect. On mobile,
+        // choose Tangem from the WalletConnect wallet list so the
+        // Tangem app can review the session. On desktop, use the QR
+        // code and scan it from Tangem's WalletConnect/QR scanner.
+        // A Tangem card or ring is required to authorize hardware
+        // actions; do not treat an app handoff as a completed connection.
+        await open({
+          view: "Connect",
+        });
+
+        return;
+      }
+
       if (selectedWallet === "SafePal") {
         const provider = window.safepalProvider;
 
@@ -1143,7 +1165,13 @@ function WalletConnectContent({
             "On mobile, open Trezor Suite and connect your Trezor device. Its WalletConnect controls are available after a compatible device is connected.",
             "In Trezor Suite, open Settings > Connections > Add WalletConnect, then scan the QR code or use the connection link when offered. Approve the request in Suite and on your device.",
           ]
-        : [
+        : selectedWallet === "Tangem"
+          ? [
+              "Tap Connect Tangem and choose WalletConnect in the connection window.",
+              "On mobile, select Tangem from the WalletConnect wallet list. On desktop, open Tangem Wallet and scan the QR code using its QR scanner or WalletConnect connection screen.",
+              "Review Walletra's name, domain, requested permissions, and networks in Tangem, then approve. A Tangem card or ring is required for hardware authorization and signing.",
+            ]
+          : [
             "Choose how to connect in the window that opens.",
             "Approve the request inside your wallet.",
             "Come back here to verify your wallet.",
@@ -1344,7 +1372,9 @@ function WalletConnectContent({
                           ? "Select Connect Ledger, then choose Ledger in the Reown wallet list. On mobile, Ledger Wallet should open for approval."
                           : selectedWallet === "Trezor"
                             ? "Select Connect Trezor to start WalletConnect. Trezor Suite may require your hardware device to be connected before you can approve the session."
-                            : `Select Connect ${selectedWallet} to open the connection window.`}
+                            : selectedWallet === "Tangem"
+                              ? "Select Connect Tangem to start WalletConnect. Choose Tangem on mobile or scan the QR code from the Tangem app on desktop. Your Tangem card or ring is needed to authorize hardware actions."
+                              : `Select Connect ${selectedWallet} to open the connection window.`}
                     </p>
                   </div>
 
