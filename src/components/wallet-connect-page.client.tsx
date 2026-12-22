@@ -916,6 +916,27 @@ function WalletConnectContent({
         return;
       }
 
+      /* -----------------------------------------------
+         TREZOR SUITE MOBILE / WALLETCONNECT
+      ----------------------------------------------- */
+
+      if (selectedWallet === "Trezor") {
+        console.log(
+          "[Walletra] Starting Trezor Suite connection through Reown WalletConnect...",
+        );
+
+        // Open Reown's connection view so the user can start a
+        // WalletConnect session. Trezor Suite may require a Trezor
+        // device to be connected before its WalletConnect controls
+        // become available. Do not claim a connection until Reown
+        // reports an actual connected account.
+        await open({
+          view: "Connect",
+        });
+
+        return;
+      }
+
       if (selectedWallet === "SafePal") {
         const provider = window.safepalProvider;
 
@@ -1116,11 +1137,17 @@ function WalletConnectContent({
           "On mobile, Ledger Wallet should open so you can select an account and review the request.",
           "Approve the connection in Ledger Wallet, then return here to verify your wallet.",
         ]
-      : [
-          "Choose how to connect in the window that opens.",
-          "Approve the request inside your wallet.",
-          "Come back here to verify your wallet.",
-        ];
+      : selectedWallet === "Trezor"
+        ? [
+            "Tap Connect Trezor to open the Reown connection window and start a WalletConnect session.",
+            "On mobile, open Trezor Suite and connect your Trezor device. Its WalletConnect controls are available after a compatible device is connected.",
+            "In Trezor Suite, open Settings > Connections > Add WalletConnect, then scan the QR code or use the connection link when offered. Approve the request in Suite and on your device.",
+          ]
+        : [
+            "Choose how to connect in the window that opens.",
+            "Approve the request inside your wallet.",
+            "Come back here to verify your wallet.",
+          ];
 
   return (
     <div className="wallet-connect-page min-h-screen bg-background">
@@ -1315,7 +1342,9 @@ function WalletConnectContent({
                         ? "Disconnect it before connecting a different wallet."
                         : selectedWallet === "Ledger"
                           ? "Select Connect Ledger, then choose Ledger in the Reown wallet list. On mobile, Ledger Wallet should open for approval."
-                          : `Select Connect ${selectedWallet} to open the connection window.`}
+                          : selectedWallet === "Trezor"
+                            ? "Select Connect Trezor to start WalletConnect. Trezor Suite may require your hardware device to be connected before you can approve the session."
+                            : `Select Connect ${selectedWallet} to open the connection window.`}
                     </p>
                   </div>
 
