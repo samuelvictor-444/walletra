@@ -1060,22 +1060,29 @@ function WalletConnectContent({
         return;
       }
 
-      /* -----------------------------------------------
-         ELLIPAL MOBILE APP HANDOFF
-      ----------------------------------------------- */
-
       if (selectedWallet === "ELLIPAL") {
-        await attemptMobileAppLaunch({
-          androidPackage: "com.ellipal.wallet",
-          iosStoreUrl:
-            "https://apps.apple.com/app/ellipal/id1426179665",
-          fallbackMessage:
-            "We couldn't confirm that the ELLIPAL app opened. If it's installed, check your recent apps; otherwise install it, then try again. A compatible ELLIPAL cold wallet is required to connect an account.",
-        });
+        const userAgent = navigator.userAgent;
+        const isAndroid = /Android/i.test(userAgent);
+        const isIOS = /iPhone|iPad|iPod/i.test(userAgent);
 
+        if (isAndroid) {
+          console.log("[Walletra] Opening ELLIPAL...");
+          window.location.href =
+            "intent://#Intent;component=com.ellipal.wallet/.MainActivity;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;end";
+          return;
+        }
+
+        if (isIOS) {
+          window.location.href =
+            "https://apps.apple.com/app/ellipal/id1443677185";
+          return;
+        }
+
+        await open({ view: "Connect" });
         return;
       }
 
+      
       /* -----------------------------------------------
          TREZOR SUITE MOBILE / WALLETCONNECT
       ----------------------------------------------- */
