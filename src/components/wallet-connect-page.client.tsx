@@ -1136,18 +1136,41 @@ function WalletConnectContent({
       }
 
 
+
       /* -----------------------------------------------
-         COLDCARD + NUNCHUK (BITCOIN / PSBT)
+         COLDCARD + NUNCHUK MOBILE APP HANDOFF
       ----------------------------------------------- */
 
       if (selectedWallet === "COLDCARD") {
-        await attemptMobileAppLaunch({
-          androidPackage: "io.nunchuk.android",
-          iosStoreUrl:
-            "https://apps.apple.com/us/app/nunchuk-bitcoin-wallet/id1563190073",
-          fallbackMessage:
-            "COLDCARD is a Bitcoin-only, air-gapped signer. Use Nunchuk or Sparrow to prepare Bitcoin PSBTs, then review and sign them on your COLDCARD hardware device.",
-        });
+        const userAgent = navigator.userAgent;
+        const isAndroid = /Android/i.test(userAgent);
+        const isIOS = /iPhone|iPad|iPod/i.test(userAgent);
+
+        if (isAndroid) {
+          console.log(
+            "[Walletra] Opening Nunchuk for COLDCARD...",
+          );
+
+          const intentUrl =
+            "intent://#Intent;" +
+            "scheme=bitcoin;" +
+            "package=io.nunchuk.android;" +
+            "action=android.intent.action.VIEW;" +
+            "end";
+
+          window.location.href = intentUrl;
+          return;
+        }
+
+        if (isIOS) {
+          window.location.href =
+            "https://apps.apple.com/us/app/nunchuk-bitcoin-wallet/id1563190073";
+          return;
+        }
+
+        setError(
+          "COLDCARD is a Bitcoin-only air-gapped signer. Use Nunchuk or Sparrow to prepare Bitcoin PSBTs, then review and sign them on your COLDCARD hardware device.",
+        );
 
         return;
       }
