@@ -95,6 +95,9 @@ interface ColdcardPublicWallet {
   descriptor: string;
   address: string;
   fileType: string;
+  policy?: string;
+  format?: string;
+  publicKeyCount?: number;
 }
 
 function findColdcardExportValue(
@@ -225,6 +228,44 @@ function parseColdcardPublicExport(
       descriptor,
       address,
       fileType,
+    };
+  }
+
+  // Nunchuk's "Export wallet to COLDCARD" file is a human-readable text
+  // export containing wallet metadata and one or more extended public keys.
+  // It is imported as watch-only metadata, not as a WalletConnect session.
+  if (/^\s*#\s*Exported from Nunchuk/im.test(trimmed)) {
+    const publicKeys = Array.from(
+      trimmed.matchAll(/\b(?:xpub|ypub|zpub|tpub|upub|vpub)[1-9A-HJ-NP-Za-km-z]{20,}\b/g),
+      (match) => match[0],
+    );
+    const uniquePublicKeys = [...new Set(publicKeys)];
+
+    if (uniquePublicKeys.length === 0) {
+      throw new Error(
+        "This Nunchuk export does not contain a supported extended public key. In Nunchuk, choose View wallet config > menu > Export wallet to COLDCARD > File.",
+      );
+    }
+
+    const label = trimmed.match(/^\s*Name:\s*(.+)$/im)?.[1]?.trim();
+    const policy = trimmed.match(/^\s*Policy:\s*(.+)$/im)?.[1]?.trim();
+    const format = trimmed.match(/^\s*Format:\s*(.+)$/im)?.[1]?.trim();
+    const derivationPath = trimmed.match(/^\s*Derivation:\s*(.+)$/im)?.[1]?.trim();
+    const fingerprint = trimmed.match(/^\s*([0-9a-f]{8})\s*:\s*(?:xpub|ypub|zpub|tpub|upub|vpub)/im)?.[1] ?? "";
+    const testnet = uniquePublicKeys.some((key) => /^(?:tpub|upub|vpub)/.test(key));
+
+    return {
+      label: label || "Nunchuk watch-only wallet",
+      network: testnet ? "Bitcoin Testnet" : "Bitcoin Mainnet",
+      fingerprint,
+      derivationPath: derivationPath || "",
+      extendedPublicKey: uniquePublicKeys.join("\n\n"),
+      descriptor: "",
+      address: "",
+      fileType: fileType || "Nunchuk COLDCARD export",
+      ...(policy ? { policy } : {}),
+      ...(format ? { format } : {}),
+      publicKeyCount: uniquePublicKeys.length,
     };
   }
 
@@ -2043,7 +2084,7 @@ function WalletConnectContent({
                 ? [
                   "COLDCARD is a Bitcoin-only air-gapped signer; it does not use EVM WalletConnect.",
                   "On COLDCARD Q, open Advanced/Tools > Export Wallet, choose a wallet format, then choose QR. Walletra scans the code shown on the device.",
-                  "Walletra imports public watch-only information. This does not prove hardware ownership; a separate signed challenge is required for verification.",
+                  "Choose Scan QR Code to read the public wallet QR from COLDCARD Q, or Open Nunchuk to use the companion app for your Bitcoin wallet workflow.",
                 ]
                 : selectedWallet === "BitBox"
                   ? [
@@ -2099,7 +2140,7 @@ function WalletConnectContent({
 
               <p className="mt-4 max-w-sm text-xs leading-relaxed text-muted-foreground sm:text-sm lg:mt-4">
                 {selectedWallet === "COLDCARD"
-                  ? "Import public Bitcoin wallet information from your air-gapped COLDCARD Q. Walletra never needs your seed phrase or private keys."
+                  ? "Choose how to continue: scan the QR displayed by your COLDCARD, or open the Nunchuk companion app. Walletra never needs your seed words or private keys."
                   : "Link your wallet to Walletra. You approve the request in your own wallet, and you can disconnect at any time."}
               </p>
 
@@ -2166,7 +2207,16 @@ function WalletConnectContent({
                       <InfoTile label="Wallet label">{coldcardPublicWallet.label}</InfoTile>
                     )}
                     {coldcardPublicWallet.fingerprint && (
-                      <InfoTile label="Master fingerprint" mono>{coldcardPublicWallet.fingerprint}</InfoTile>
+                      <InfoTile label="Key fingerprint" mono>{coldcardPublicWallet.fingerprint}</InfoTile>
+                    )}
+                    {coldcardPublicWallet.policy && (
+                      <InfoTile label="Wallet policy">{coldcardPublicWallet.policy}</InfoTile>
+                    )}
+                    {coldcardPublicWallet.format && (
+                      <InfoTile label="Script format">{coldcardPublicWallet.format}</InfoTile>
+                    )}
+                    {coldcardPublicWallet.publicKeyCount !== undefined && (
+                      <InfoTile label="Public keys">{coldcardPublicWallet.publicKeyCount}</InfoTile>
                     )}
                     {coldcardPublicWallet.derivationPath && (
                       <InfoTile label="Derivation path" mono>{coldcardPublicWallet.derivationPath}</InfoTile>
@@ -2474,6 +2524,7 @@ function WalletConnectContent({
                       <p className="mt-3 text-xs text-muted-foreground">
                         BBQr frames captured: {coldcardQrPartCount}
                       </p>
+
                       <button
                         type="button"
                         onClick={() => {
@@ -2588,6 +2639,48 @@ function WalletConnectContent({
                       </div>
                     )}
 
+                  {selectedWallet === "COLDCARD" && !coldcardPublicWallet && (
+                    <div className="rounded-xl border border-border bg-muted/30 p-3.5 text-left sm:p-4">
+                      <h3 className="text-sm font-semibold text-foreground">Use the Nunchuk companion app</h3>
+                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                        Open Nunchuk to continue your Bitcoin wallet workflow with COLDCARD. Approve and sign transactions on the hardware device.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const userAgent = navigator.userAgent;
+                          const isAndroid = /Android/i.test(userAgent);
+                          const isIOS = /iPhone|iPad|iPod/i.test(userAgent);
+                          if (isAndroid) {
+                            // This Android intent handoff was previously tested
+                            // with Nunchuk's package ID and the bitcoin: scheme.
+                            const nunchukIntentUrl =
+                              "intent://#Intent;" +
+                              "scheme=bitcoin;" +
+                              "package=io.nunchuk.android;" +
+                              "action=android.intent.action.VIEW;" +
+                              "end";
+                            window.location.href = nunchukIntentUrl;
+                          } else if (isIOS) {
+                            // Keep the official App Store fallback on iOS.
+                            window.location.href =
+                              "https://apps.apple.com/us/app/nunchuk-bitcoin-wallet/id1563190073";
+                          } else {
+                            window.open(
+                              "https://nunchuk.io",
+                              "_blank",
+                              "noopener,noreferrer",
+                            );
+                          }
+                          setNotice("Continue in Nunchuk and approve any transaction on your COLDCARD. Opening the companion app does not by itself create a verified Walletra connection.");
+                        }}
+                        className={`${SECONDARY_BUTTON} mt-3`}
+                      >
+                        Open Nunchuk
+                      </button>
+                    </div>
+                  )}
+
                   {(!anotherWalletIsConnected || selectedWallet === "ELLIPAL") &&
                     !(selectedWallet === "COLDCARD" && coldcardPublicWallet) && (
                     <button
@@ -2629,14 +2722,14 @@ function WalletConnectContent({
                             />
                           </span>
 
-                          <span>Connect {selectedWallet}</span>
+                          <span>{selectedWallet === "COLDCARD" ? "Scan COLDCARD QR Code" : `Connect ${selectedWallet}`}</span>
                         </>
                       )}
                     </button>
                   )}
 
                   <p className="text-center text-[11px] font-medium tracking-wide text-muted-foreground/60">
-                    {selectedWallet === "COLDCARD" ? "Air-gapped Bitcoin wallet import" : "Powered by Reown AppKit"}
+                    {selectedWallet === "COLDCARD" ? "COLDCARD QR / Companion App" : "Powered by Reown AppKit"}
                   </p>
                 </div>
               )}
