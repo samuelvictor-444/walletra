@@ -18,6 +18,8 @@ import {
 
 import { EthereumProvider } from "@walletconnect/ethereum-provider";
 import { QRCodeSVG } from "qrcode.react";
+import { BrowserMultiFormatReader } from "@zxing/browser";
+import { joinQRs } from "bbqr";
 
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -82,6 +84,187 @@ interface EIP6963AnnounceEvent extends Event {
     info: EIP6963ProviderInfo;
     provider: WalletProvider;
   };
+}
+
+interface ColdcardPublicWallet {
+  label: string;
+  network: "Bitcoin Mainnet" | "Bitcoin Testnet";
+  fingerprint: string;
+  derivationPath: string;
+  extendedPublicKey: string;
+  descriptor: string;
+  address: string;
+  fileType: string;
+}
+
+function findColdcardExportValue(
+  value: unknown,
+  keyPattern: RegExp,
+  depth = 0,
+): string {
+  if (depth > 8 || value === null || typeof value !== "object") {
+    return "";
+  }
+
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      const found = findColdcardExportValue(item, keyPattern, depth + 1);
+      if (found) return found;
+    }
+    return "";
+  }
+
+  for (const [key, item] of Object.entries(value)) {
+    if (keyPattern.test(key) && typeof item === "string" && item.trim()) {
+      return item.trim();
+    }
+
+    const nested = findColdcardExportValue(item, keyPattern, depth + 1);
+    if (nested) return nested;
+  }
+
+  return "";
+}
+
+function containsForbiddenColdcardField(
+  value: unknown,
+  depth = 0,
+): boolean {
+  if (depth > 8 || value === null || typeof value !== "object") {
+    return false;
+  }
+
+  if (Array.isArray(value)) {
+    return value.some((item) => containsForbiddenColdcardField(item, depth + 1));
+  }
+
+  for (const [key, item] of Object.entries(value)) {
+    if (/^(?:seed|mnemonic|passphrase|private.?key|secret|xprv|tprv|yprv|zprv)$/i.test(key)) {
+      return true;
+    }
+    if (containsForbiddenColdcardField(item, depth + 1)) return true;
+  }
+
+  return false;
+}
+
+function parseColdcardPublicExport(
+  payload: string,
+  fileType: string,
+): ColdcardPublicWallet {
+  const trimmed = payload.trim();
+
+  // Reject private material. Walletra only imports public watch-only data.
+  if (/\b(?:xprv|tprv|yprv|zprv|uprv|vprv)[1-9A-HJ-NP-Za-km-z]{20,}/i.test(trimmed)) {
+    throw new Error(
+      "This QR appears to contain an extended private key. Walletra will only accept public wallet exports. Do not share private keys or recovery words.",
+    );
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(trimmed);
+  } catch {
+    parsed = null;
+  }
+
+  if (parsed && typeof parsed === "object") {
+    if (containsForbiddenColdcardField(parsed)) {
+      throw new Error(
+        "The scanned export contains a private or recovery field. Walletra only accepts public wallet information; do not import seed phrases or private keys.",
+      );
+    }
+
+    const extendedPublicKey = findColdcardExportValue(
+      parsed,
+      /^(?:xpub|ypub|zpub|tpub|upub|vpub)$/i,
+    );
+    const descriptor = findColdcardExportValue(
+      parsed,
+      /^(?:descriptor|output.?descriptor|desc)$/i,
+    );
+    const address = findColdcardExportValue(
+      parsed,
+      /^(?:address|receive.?address|first.?address)$/i,
+    );
+    const fingerprint = findColdcardExportValue(
+      parsed,
+      /^(?:xfp|fingerprint|master.?fingerprint)$/i,
+    );
+    const derivationPath = findColdcardExportValue(
+      parsed,
+      /^(?:derivation|deriv.?path|path)$/i,
+    );
+    const label = findColdcardExportValue(
+      parsed,
+      /^(?:label|name|wallet.?name)$/i,
+    );
+    const exportedNetwork = findColdcardExportValue(
+      parsed,
+      /^(?:network|chain)$/i,
+    ).toLowerCase();
+
+    if (!extendedPublicKey && !descriptor && !address) {
+      throw new Error(
+        "The QR was read, but it does not contain a supported public wallet export. On COLDCARD Q, use Advanced/Tools > Export Wallet and choose a supported wallet format or Generic JSON.",
+      );
+    }
+
+    const testnet =
+      /testnet|signet|regtest/.test(exportedNetwork) ||
+      /^(?:tpub|upub|vpub)/.test(extendedPublicKey) ||
+      /(?:tpub|upub|vpub)/.test(descriptor) ||
+      /^(?:tb1|bcrt1|m|n|2)/i.test(address);
+
+    return {
+      label: label || "COLDCARD watch-only wallet",
+      network: testnet ? "Bitcoin Testnet" : "Bitcoin Mainnet",
+      fingerprint,
+      derivationPath,
+      extendedPublicKey,
+      descriptor,
+      address,
+      fileType,
+    };
+  }
+
+  // A plain output descriptor can also be used as public watch-only data.
+  if (
+    /^(?:sh|wpkh|wsh|tr|pkh|combo)\(/i.test(trimmed) &&
+    /(?:xpub|ypub|zpub|tpub|upub|vpub)/i.test(trimmed)
+  ) {
+    const testnet = /(?:tpub|upub|vpub)/i.test(trimmed);
+    return {
+      label: "COLDCARD watch-only descriptor",
+      network: testnet ? "Bitcoin Testnet" : "Bitcoin Mainnet",
+      fingerprint: "",
+      derivationPath: "",
+      extendedPublicKey: "",
+      descriptor: trimmed,
+      address: "",
+      fileType,
+    };
+  }
+
+  // A single Bitcoin address can be imported as a watch-only address.
+  if (/^(?:bc1|[13])[a-zA-HJ-NP-Z0-9]{20,}$/i.test(trimmed) ||
+      /^(?:tb1|[mn2])[a-zA-HJ-NP-Z0-9]{20,}$/i.test(trimmed)) {
+    const testnet = /^(?:tb1|[mn2])/i.test(trimmed);
+    return {
+      label: "COLDCARD watch-only address",
+      network: testnet ? "Bitcoin Testnet" : "Bitcoin Mainnet",
+      fingerprint: "",
+      derivationPath: "",
+      extendedPublicKey: "",
+      descriptor: "",
+      address: trimmed,
+      fileType,
+    };
+  }
+
+  throw new Error(
+    "The QR was decoded, but Walletra could not recognize it as a public COLDCARD wallet export. Choose Export Wallet on the COLDCARD Q and scan the complete export.",
+  );
 }
 
 declare global {
@@ -400,6 +583,18 @@ function WalletConnectContent({
 
   const [ellipalUriCopied, setEllipalUriCopied] =
     useState(false);
+
+  /* -------------------------------------------------------
+     COLDCARD Q BBQr SCANNER STATE
+  ------------------------------------------------------- */
+
+  const [coldcardScannerOpen, setColdcardScannerOpen] = useState(false);
+  const [coldcardQrPartCount, setColdcardQrPartCount] = useState(0);
+  const [coldcardPublicWallet, setColdcardPublicWallet] =
+    useState<ColdcardPublicWallet | null>(null);
+  const coldcardVideoRef = useRef<HTMLVideoElement | null>(null);
+  const coldcardScannerControlsRef = useRef<{ stop: () => void } | null>(null);
+  const coldcardQrPartsRef = useRef<string[]>([]);
 
   /* -------------------------------------------------------
      EXTERNAL APP LAUNCH TIMER
@@ -1035,6 +1230,104 @@ function WalletConnectContent({
   }
 
   /* -------------------------------------------------------
+     COLDCARD Q QR / BBQr IMPORT
+  ------------------------------------------------------- */
+
+  function handleColdcardQrText(qrText: string) {
+    let payload = qrText;
+    let fileType = "U";
+
+    if (qrText.startsWith("B$")) {
+      if (!coldcardQrPartsRef.current.includes(qrText)) {
+        coldcardQrPartsRef.current = [
+          ...coldcardQrPartsRef.current,
+          qrText,
+        ];
+        setColdcardQrPartCount(coldcardQrPartsRef.current.length);
+      }
+
+      try {
+        const joined = joinQRs(coldcardQrPartsRef.current);
+        if (!joined || !joined.raw) return;
+        payload = new TextDecoder().decode(joined.raw);
+        fileType = joined.fileType;
+      } catch {
+        setNotice(
+          `COLDCARD BBQr transfer in progress: ${coldcardQrPartsRef.current.length} unique frame(s) captured. Keep the complete animated QR sequence in view.`,
+        );
+        return;
+      }
+    }
+
+    try {
+      const imported = parseColdcardPublicExport(payload, fileType);
+      setColdcardPublicWallet(imported);
+      setColdcardScannerOpen(false);
+      setNotice(
+        "Public wallet information imported locally. This is a watch-only import, not proof that the COLDCARD device controls the wallet.",
+      );
+      setError("");
+      console.log("[Walletra] COLDCARD public wallet data imported.");
+    } catch (scanError) {
+      // A complete BBQr sequence may be valid but not a wallet export;
+      // stop scanning and show the format error rather than silently accepting it.
+      if (qrText.startsWith("B$")) {
+        setError(
+          scanError instanceof Error
+            ? scanError.message
+            : "Could not read the COLDCARD public wallet export.",
+        );
+        setColdcardScannerOpen(false);
+      } else {
+        setError(
+          scanError instanceof Error
+            ? scanError.message
+            : "Could not read the COLDCARD QR code.",
+        );
+      }
+    }
+  }
+
+  useEffect(() => {
+    if (selectedWallet !== "COLDCARD" || !coldcardScannerOpen) return;
+
+    const video = coldcardVideoRef.current;
+    if (!video) return;
+
+    let active = true;
+    const reader = new BrowserMultiFormatReader();
+
+    void reader
+      .decodeFromVideoDevice(undefined, video, (result) => {
+        if (!active || !result) return;
+        handleColdcardQrText(result.getText());
+      })
+      .then((controls) => {
+        if (!active) {
+          controls.stop();
+          return;
+        }
+        coldcardScannerControlsRef.current = controls;
+      })
+      .catch((cameraError: unknown) => {
+        if (!active) return;
+        setError(
+          cameraError instanceof Error
+            ? `Could not start the camera: ${cameraError.message}. Allow camera access and use HTTPS (or localhost).`
+            : "Could not start the camera. Allow camera access and use HTTPS (or localhost).",
+        );
+        setColdcardScannerOpen(false);
+      });
+
+    return () => {
+      active = false;
+      coldcardScannerControlsRef.current?.stop();
+      coldcardScannerControlsRef.current = null;
+      reader.reset();
+    };
+  }, [selectedWallet, coldcardScannerOpen]);
+
+  /* -------------------------------------------------------
      ACTIVE NETWORK
   ------------------------------------------------------- */
 
@@ -1044,9 +1337,9 @@ function WalletConnectContent({
 
   const activeNamespace =
     ellipalAddress ||
-    bitBoxAddress ||
-    atomicExtensionAddress ||
-    safePalExtensionAddress
+      bitBoxAddress ||
+      atomicExtensionAddress ||
+      safePalExtensionAddress
       ? "eip155"
       : activeNetworkId.startsWith("solana:")
         ? "solana"
@@ -1062,6 +1355,7 @@ function WalletConnectContent({
   ------------------------------------------------------- */
 
   const isConnected =
+    Boolean(coldcardPublicWallet) ||
     Boolean(ellipalAddress) ||
     Boolean(bitBoxAddress) ||
     Boolean(atomicExtensionAddress) ||
@@ -1070,6 +1364,7 @@ function WalletConnectContent({
     solanaAccount.isConnected;
 
   const address =
+    (selectedWallet === "COLDCARD" ? coldcardPublicWallet?.address : "") ||
     ellipalAddress ||
     bitBoxAddress ||
     atomicExtensionAddress ||
@@ -1151,15 +1446,17 @@ function WalletConnectContent({
   ------------------------------------------------------- */
 
   const detectedWalletName =
-    ellipalAddress
+    coldcardPublicWallet
+      ? "COLDCARD"
+      : ellipalAddress
       ? "ELLIPAL"
       : bitBoxAddress
-      ? "BitBox"
-      : atomicExtensionAddress
-        ? "Atomic Wallet"
-        : safePalExtensionAddress
-          ? "SafePal"
-          : walletInfo?.name?.trim() ||
+        ? "BitBox"
+        : atomicExtensionAddress
+          ? "Atomic Wallet"
+          : safePalExtensionAddress
+            ? "SafePal"
+            : walletInfo?.name?.trim() ||
             connector?.name?.trim() ||
             "";
 
@@ -1170,10 +1467,11 @@ function WalletConnectContent({
     normalizeWalletName(selectedWallet);
 
   const isSelectedWalletConnected =
-    isConnected &&
-    Boolean(address) &&
-    Boolean(detectedWalletName) &&
-    normalizedDetectedWallet === normalizedSelectedWallet;
+    (selectedWallet === "COLDCARD" && Boolean(coldcardPublicWallet)) ||
+    (isConnected &&
+      Boolean(address) &&
+      Boolean(detectedWalletName) &&
+      normalizedDetectedWallet === normalizedSelectedWallet);
 
   const anotherWalletIsConnected =
     isConnected &&
@@ -1192,13 +1490,13 @@ function WalletConnectContent({
   const chainIdHex =
     activeNamespace === "eip155"
       ? ellipalChainId ||
-        bitBoxChainId ||
-        atomicExtensionChainId ||
-        safePalExtensionChainId ||
-        (chainId ? `0x${chainId.toString(16)}` : "") ||
-        (caipNetwork?.id
-          ? `0x${Number(caipNetwork.id).toString(16)}`
-          : "")
+      bitBoxChainId ||
+      atomicExtensionChainId ||
+      safePalExtensionChainId ||
+      (chainId ? `0x${chainId.toString(16)}` : "") ||
+      (caipNetwork?.id
+        ? `0x${Number(caipNetwork.id).toString(16)}`
+        : "")
       : "";
 
   const solanaNetworkReference =
@@ -1240,7 +1538,7 @@ function WalletConnectContent({
       ? `Solana (${solanaClusterName})`
       : numericChainId
         ? evmNetworkNames[numericChainId] ??
-          getNetworkName(chainIdHex)
+        getNetworkName(chainIdHex)
         : caipNetwork?.name ?? "Unknown Network";
 
   const displayedChainId =
@@ -1391,36 +1689,17 @@ function WalletConnectContent({
       }
 
       /* -----------------------------------------------
-         COLDCARD + NUNCHUK MOBILE APP HANDOFF
+         COLDCARD Q CAMERA / BBQr PUBLIC WALLET IMPORT
       ----------------------------------------------- */
 
       if (selectedWallet === "COLDCARD") {
-        const userAgent = navigator.userAgent;
-        const isAndroid = /Android/i.test(userAgent);
-        const isIOS = /iPhone|iPad|iPod/i.test(userAgent);
-
-        if (isAndroid) {
-          const intentUrl =
-            "intent://#Intent;" +
-            "scheme=bitcoin;" +
-            "package=io.nunchuk.android;" +
-            "action=android.intent.action.VIEW;" +
-            "end";
-
-          window.location.href = intentUrl;
-          return;
-        }
-
-        if (isIOS) {
-          window.location.href =
-            "https://apps.apple.com/us/app/nunchuk-bitcoin-wallet/id1563190073";
-          return;
-        }
-
-        setError(
-          "COLDCARD is a Bitcoin-only air-gapped signer. Use Nunchuk or Sparrow to prepare Bitcoin PSBTs, then review and sign them on your COLDCARD hardware device.",
+        coldcardQrPartsRef.current = [];
+        setColdcardQrPartCount(0);
+        setColdcardPublicWallet(null);
+        setColdcardScannerOpen(true);
+        setNotice(
+          "On COLDCARD Q, open Advanced/Tools > Export Wallet, choose a supported format (or Generic JSON), then choose QR. Walletra scans the QR displayed by the device.",
         );
-
         return;
       }
 
@@ -1604,6 +1883,13 @@ function WalletConnectContent({
       setSafePalExtensionAddress("");
       setSafePalExtensionChainId("");
 
+      if (selectedWallet === "COLDCARD") {
+        setColdcardScannerOpen(false);
+        setColdcardPublicWallet(null);
+        setColdcardQrPartCount(0);
+        coldcardQrPartsRef.current = [];
+      }
+
       setHasAttemptedConnection(false);
       setLeftBrowserForWallet(false);
       setReturnedFromWallet(false);
@@ -1693,10 +1979,17 @@ function WalletConnectContent({
   const backTo = isColdWallet ? "/cold-wallets" : "/hot-wallets";
 
   const statusPill = isSelectedWalletConnected ? (
-    <StatusPill tone="success">
-      <CheckCircle2 size={13} aria-hidden="true" />
-      Connected
-    </StatusPill>
+    selectedWallet === "COLDCARD" ? (
+      <StatusPill tone="warning">
+        <Info size={13} aria-hidden="true" />
+        Watch-only imported
+      </StatusPill>
+    ) : (
+      <StatusPill tone="success">
+        <CheckCircle2 size={13} aria-hidden="true" />
+        Connected
+      </StatusPill>
+    )
   ) : anotherWalletIsConnected ? (
     <StatusPill tone="warning">
       <AlertCircle size={13} aria-hidden="true" />
@@ -1718,51 +2011,51 @@ function WalletConnectContent({
   const steps =
     selectedWallet === "Ledger"
       ? [
-          "Choose Ledger from the wallet list in the Reown connection window.",
-          "On mobile, Ledger Wallet should open so you can select an account and review the request.",
-          "Approve the connection in Ledger Wallet, then return here to verify your wallet.",
-        ]
+        "Choose Ledger from the wallet list in the Reown connection window.",
+        "On mobile, Ledger Wallet should open so you can select an account and review the request.",
+        "Approve the connection in Ledger Wallet, then return here to verify your wallet.",
+      ]
       : selectedWallet === "Trezor"
         ? [
-            "Tap Connect Trezor to open the Reown connection window and start a WalletConnect session.",
-            "On mobile, open Trezor Suite and connect your Trezor device. Its WalletConnect controls are available after a compatible device is connected.",
-            "In Trezor Suite, open Settings > Connections > Add WalletConnect, then scan the QR code or use the connection link when offered. Approve the request in Suite and on your device.",
-          ]
+          "Tap Connect Trezor to open the Reown connection window and start a WalletConnect session.",
+          "On mobile, open Trezor Suite and connect your Trezor device. Its WalletConnect controls are available after a compatible device is connected.",
+          "In Trezor Suite, open Settings > Connections > Add WalletConnect, then scan the QR code or use the connection link when offered. Approve the request in Suite and on your device.",
+        ]
         : selectedWallet === "Tangem"
           ? [
-              "Tap Connect Tangem and choose WalletConnect in the connection window.",
-              "On mobile, select Tangem from the WalletConnect wallet list. On desktop, open Tangem Wallet and scan the QR code using its QR scanner or WalletConnect connection screen.",
-              "Review Walletra's name, domain, requested permissions, and networks in Tangem, then approve. A Tangem card or ring is required for hardware authorization and signing.",
-            ]
+            "Tap Connect Tangem and choose WalletConnect in the connection window.",
+            "On mobile, select Tangem from the WalletConnect wallet list. On desktop, open Tangem Wallet and scan the QR code using its QR scanner or WalletConnect connection screen.",
+            "Review Walletra's name, domain, requested permissions, and networks in Tangem, then approve. A Tangem card or ring is required for hardware authorization and signing.",
+          ]
           : selectedWallet === "ELLIPAL"
             ? [
-                "Tap Connect ELLIPAL. Walletra will generate a WalletConnect QR code on this desktop page.",
-                "Open the ELLIPAL mobile app, choose its WalletConnect scanner, and scan the QR code shown here.",
-                "Select the account and approve the Walletra connection in ELLIPAL. Keep the QR code private.",
-              ]
+              "Tap Connect ELLIPAL. Walletra will generate a WalletConnect QR code on this desktop page.",
+              "Open the ELLIPAL mobile app, choose its WalletConnect scanner, and scan the QR code shown here.",
+              "Select the account and approve the Walletra connection in ELLIPAL. Keep the QR code private.",
+            ]
             : selectedWallet === "Keystone"
               ? [
-                  "Tap Connect Keystone to attempt to open the installed Keystone Nexus app.",
-                  "On your Keystone hardware wallet, open the Keystone Nexus pairing option to display its QR code.",
-                  "In Nexus, choose Scan to connect and scan the QR code. App launch or pairing alone does not establish a Walletra dApp session.",
-                ]
+                "Tap Connect Keystone to attempt to open the installed Keystone Nexus app.",
+                "On your Keystone hardware wallet, open the Keystone Nexus pairing option to display its QR code.",
+                "In Nexus, choose Scan to connect and scan the QR code. App launch or pairing alone does not establish a Walletra dApp session.",
+              ]
               : selectedWallet === "COLDCARD"
                 ? [
-                    "COLDCARD is a Bitcoin-only air-gapped signer. It does not use EVM WalletConnect.",
-                    "Tap Connect COLDCARD to attempt to open the installed Nunchuk app, or its app listing if it isn't installed.",
-                    "Use Nunchuk to coordinate a Bitcoin PSBT workflow with your COLDCARD. Verify transaction details on the hardware device before signing.",
-                  ]
+                  "COLDCARD is a Bitcoin-only air-gapped signer; it does not use EVM WalletConnect.",
+                  "On COLDCARD Q, open Advanced/Tools > Export Wallet, choose a wallet format, then choose QR. Walletra scans the code shown on the device.",
+                  "Walletra imports public watch-only information. This does not prove hardware ownership; a separate signed challenge is required for verification.",
+                ]
                 : selectedWallet === "BitBox"
                   ? [
-                      "Tap Connect BitBox to generate a WalletConnect QR code.",
-                      "In BitBoxApp, open your Ethereum account and choose WalletConnect → New connection.",
-                      "Scan the QR code or paste the connection URI, then approve the session in BitBoxApp.",
-                    ]
+                    "Tap Connect BitBox to generate a WalletConnect QR code.",
+                    "In BitBoxApp, open your Ethereum account and choose WalletConnect → New connection.",
+                    "Scan the QR code or paste the connection URI, then approve the session in BitBoxApp.",
+                  ]
                   : [
-                      "Choose how to connect in the window that opens.",
-                      "Approve the request inside your wallet.",
-                      "Come back here to verify your wallet.",
-                    ];
+                    "Choose how to connect in the window that opens.",
+                    "Approve the request inside your wallet.",
+                    "Come back here to verify your wallet.",
+                  ];
 
   return (
     <div className="wallet-connect-page min-h-screen bg-background">
@@ -1805,9 +2098,9 @@ function WalletConnectContent({
               </div>
 
               <p className="mt-4 max-w-sm text-xs leading-relaxed text-muted-foreground sm:text-sm lg:mt-4">
-                Link your wallet to Walletra. You approve the
-                request in your own wallet, and you can
-                disconnect at any time.
+                {selectedWallet === "COLDCARD"
+                  ? "Import public Bitcoin wallet information from your air-gapped COLDCARD Q. Walletra never needs your seed phrase or private keys."
+                  : "Link your wallet to Walletra. You approve the request in your own wallet, and you can disconnect at any time."}
               </p>
 
               <ol className="mt-5 space-y-3.5 sm:mt-6 sm:space-y-4">
@@ -1843,6 +2136,71 @@ function WalletConnectContent({
               className="flex flex-1 flex-col justify-center p-5 sm:p-8 lg:justify-start lg:p-8"
             >
               {isSelectedWalletConnected ? (
+                selectedWallet === "COLDCARD" && coldcardPublicWallet ? (
+                  <div className="space-y-3.5 sm:space-y-4">
+                    <div>
+                      <h2 className="text-base font-bold tracking-tight sm:text-lg">
+                        Public wallet imported
+                      </h2>
+                      <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
+                        Walletra has imported public Bitcoin wallet data. This is watch-only; the COLDCARD has not signed a verification challenge.
+                      </p>
+                    </div>
+
+                    <div className="rounded-xl border border-amber-500/25 bg-amber-500/5 p-3.5 text-left sm:p-4">
+                      <div className="flex items-center gap-2">
+                        <ShieldCheck size={17} className="shrink-0 text-amber-500" aria-hidden="true" />
+                        <p className="text-xs font-semibold sm:text-sm">Hardware ownership not verified</p>
+                      </div>
+                      <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground sm:text-xs">
+                        An xpub, descriptor, or address can identify a watch-only wallet, but it cannot prove that you control the private keys on a COLDCARD.
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+                      <InfoTile label="Network">{coldcardPublicWallet.network}</InfoTile>
+                      <InfoTile label="Import type">Watch-only</InfoTile>
+                    </div>
+
+                    {coldcardPublicWallet.label && (
+                      <InfoTile label="Wallet label">{coldcardPublicWallet.label}</InfoTile>
+                    )}
+                    {coldcardPublicWallet.fingerprint && (
+                      <InfoTile label="Master fingerprint" mono>{coldcardPublicWallet.fingerprint}</InfoTile>
+                    )}
+                    {coldcardPublicWallet.derivationPath && (
+                      <InfoTile label="Derivation path" mono>{coldcardPublicWallet.derivationPath}</InfoTile>
+                    )}
+                    {coldcardPublicWallet.address && (
+                      <InfoTile label="Bitcoin address" mono>{coldcardPublicWallet.address}</InfoTile>
+                    )}
+                    {coldcardPublicWallet.extendedPublicKey && (
+                      <div className="rounded-xl border border-border bg-muted/40 p-3.5 text-left sm:p-4">
+                        <p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted-foreground sm:text-[11px]">Extended public key</p>
+                        <p className="mt-2 break-all font-mono text-[11px] leading-relaxed text-foreground">{coldcardPublicWallet.extendedPublicKey}</p>
+                      </div>
+                    )}
+                    {coldcardPublicWallet.descriptor && (
+                      <div className="rounded-xl border border-border bg-muted/40 p-3.5 text-left sm:p-4">
+                        <p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted-foreground sm:text-[11px]">Wallet descriptor</p>
+                        <p className="mt-2 break-all font-mono text-[11px] leading-relaxed text-foreground">{coldcardPublicWallet.descriptor}</p>
+                      </div>
+                    )}
+
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                      The public export stays in this browser session. Walletra does not need your seed phrase or private keys.
+                    </p>
+
+                    <button
+                      type="button"
+                      onClick={() => { void handleDisconnect(); }}
+                      disabled={disconnecting}
+                      className={SECONDARY_BUTTON}
+                    >
+                      {disconnecting ? "Clearing import..." : "Disconnect wallet"}
+                    </button>
+                  </div>
+                ) : (
                 <div className="space-y-3.5 sm:space-y-4">
                   <div>
                     <h2 className="text-base font-bold tracking-tight sm:text-lg">
@@ -1953,6 +2311,7 @@ function WalletConnectContent({
                     </button>
                   </div>
                 </div>
+                )
               ) : (
                 <div className="space-y-3.5 sm:space-y-4">
                   <div>
@@ -1976,7 +2335,7 @@ function WalletConnectContent({
                                 : selectedWallet === "Keystone"
                                   ? "Select Connect Keystone to attempt to open Keystone Nexus, then pair your hardware wallet by scanning its pairing QR code. Opening the app does not connect it to Walletra."
                                   : selectedWallet === "COLDCARD"
-                                    ? "COLDCARD uses Bitcoin PSBT workflows, not EVM WalletConnect. Select Connect COLDCARD to attempt to open Nunchuk."
+                                    ? "Scan the public wallet QR displayed by a COLDCARD Q. This imports watch-only data; it does not expose or require your seed phrase."
                                     : selectedWallet === "BitBox"
                                       ? "Walletra will generate a WalletConnect QR code. Scan it in BitBoxApp using your Ethereum account's WalletConnect feature."
                                       : `Select Connect ${selectedWallet} to open the connection window.`}
@@ -2093,6 +2452,41 @@ function WalletConnectContent({
                     </div>
                   )}
 
+                  {/* COLDCARD Q CAMERA SCANNER */}
+
+                  {selectedWallet === "COLDCARD" && coldcardScannerOpen && (
+                    <div className="rounded-xl border border-border bg-muted/30 p-4 text-center">
+                      <h3 className="text-sm font-bold text-foreground">
+                        Scan COLDCARD Q export
+                      </h3>
+                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                        Show the wallet export QR on your COLDCARD Q and point this camera at the device. For animated BBQr exports, keep the full sequence in view until all frames are collected.
+                      </p>
+                      <div className="mx-auto mt-4 max-w-md overflow-hidden rounded-xl bg-black">
+                        <video
+                          ref={coldcardVideoRef}
+                          autoPlay
+                          muted
+                          playsInline
+                          className="aspect-video w-full object-cover"
+                        />
+                      </div>
+                      <p className="mt-3 text-xs text-muted-foreground">
+                        BBQr frames captured: {coldcardQrPartCount}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setColdcardScannerOpen(false);
+                          setNotice("COLDCARD QR scanner stopped.");
+                        }}
+                        className={`${SECONDARY_BUTTON} mt-4`}
+                      >
+                        Stop camera
+                      </button>
+                    </div>
+                  )}
+
                   {/* ELLIPAL WALLETCONNECT QR CODE */}
 
                   {selectedWallet === "ELLIPAL" &&
@@ -2194,13 +2588,14 @@ function WalletConnectContent({
                       </div>
                     )}
 
-                  {(!anotherWalletIsConnected || selectedWallet === "ELLIPAL") && (
+                  {(!anotherWalletIsConnected || selectedWallet === "ELLIPAL") &&
+                    !(selectedWallet === "COLDCARD" && coldcardPublicWallet) && (
                     <button
                       type="button"
                       onClick={() => {
                         void handleConnect();
                       }}
-                      disabled={loading || disconnecting}
+                      disabled={loading || disconnecting || (selectedWallet === "COLDCARD" && coldcardScannerOpen)}
                       aria-label={
                         loading
                           ? "Connecting wallet"
@@ -2219,7 +2614,9 @@ function WalletConnectContent({
                             ? "Waiting for ELLIPAL approval..."
                             : selectedWallet === "BitBox" && bitBoxUri
                               ? "Waiting for BitBox approval..."
-                              : "Connecting..."}
+                              : selectedWallet === "COLDCARD" && coldcardScannerOpen
+                                ? "Scanning COLDCARD QR..."
+                                : "Connecting..."}
                         </>
                       ) : (
                         <>
@@ -2239,7 +2636,7 @@ function WalletConnectContent({
                   )}
 
                   <p className="text-center text-[11px] font-medium tracking-wide text-muted-foreground/60">
-                    Powered by Reown AppKit
+                    {selectedWallet === "COLDCARD" ? "Air-gapped Bitcoin wallet import" : "Powered by Reown AppKit"}
                   </p>
                 </div>
               )}

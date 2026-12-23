@@ -52,6 +52,8 @@
     "@upstash/redis": "^1.41.1",
     "@walletconnect/ethereum-provider": "^2.26.2",
     "@web3icons/react": "^4.1.24",
+    "@zxing/browser": "^0.2.1",
+    "bbqr": "^1.2.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
