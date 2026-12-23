@@ -2096,8 +2096,7 @@ function WalletConnectContent({
                   {/* ELLIPAL WALLETCONNECT QR CODE */}
 
                   {selectedWallet === "ELLIPAL" &&
-                    ellipalUri &&
-                    !isConnected && (
+                    ellipalUri && (
                       <div className="rounded-xl border border-border bg-muted/30 p-4 text-center">
                         <h3 className="text-sm font-bold text-foreground">
                           Scan with ELLIPAL
@@ -2195,7 +2194,7 @@ function WalletConnectContent({
                       </div>
                     )}
 
-                  {!anotherWalletIsConnected && (
+                  {(!anotherWalletIsConnected || selectedWallet === "ELLIPAL") && (
                     <button
                       type="button"
                       onClick={() => {
