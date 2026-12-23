@@ -386,6 +386,22 @@ function WalletConnectContent({
     useState(false);
 
   /* -------------------------------------------------------
+     ELLIPAL WALLETCONNECT STATE
+  ------------------------------------------------------- */
+
+  const ellipalProviderRef =
+    useRef<BitBoxWalletConnectProvider | null>(null);
+
+  const [ellipalAddress, setEllipalAddress] = useState("");
+
+  const [ellipalChainId, setEllipalChainId] = useState("");
+
+  const [ellipalUri, setEllipalUri] = useState("");
+
+  const [ellipalUriCopied, setEllipalUriCopied] =
+    useState(false);
+
+  /* -------------------------------------------------------
      EXTERNAL APP LAUNCH TIMER
   ------------------------------------------------------- */
 
@@ -898,6 +914,127 @@ function WalletConnectContent({
   }
 
   /* -------------------------------------------------------
+     ELLIPAL WALLETCONNECT CONNECTION
+  ------------------------------------------------------- */
+
+  async function connectEllipal() {
+    const projectId =
+      import.meta.env["VITE_REOWN_PROJECT_ID"];
+
+    if (!projectId) {
+      throw new Error(
+        "The Reown project ID is missing. Check VITE_REOWN_PROJECT_ID in your environment variables.",
+      );
+    }
+
+    setEllipalUri("");
+    setEllipalUriCopied(false);
+    setEllipalAddress("");
+    setEllipalChainId("");
+
+    let provider = ellipalProviderRef.current;
+
+    if (!provider) {
+      const walletConnectProvider =
+        await EthereumProvider.init({
+          projectId,
+          optionalChains: [
+            1,
+            56,
+            137,
+            42161,
+            8453,
+            10,
+            11155111,
+          ],
+          showQrModal: false,
+          methods: [
+            "personal_sign",
+            "eth_signTypedData",
+            "eth_signTypedData_v4",
+          ],
+          events: ["accountsChanged", "chainChanged"],
+          metadata: {
+            name: "Walletra",
+            description: "Your wallet. Your Web3.",
+            url: "https://waletra.vercel.app",
+            icons: [
+              "https://waletra.vercel.app/favicon.ico",
+            ],
+          },
+        });
+
+      provider =
+        walletConnectProvider as unknown as BitBoxWalletConnectProvider;
+      ellipalProviderRef.current = provider;
+    }
+
+    const handleDisplayUri = (...args: unknown[]) => {
+      const uri = args[0];
+      if (typeof uri === "string") {
+        // This URI grants pairing access. Keep it private.
+        setEllipalUri(uri);
+      }
+    };
+
+    const handleAccountsChanged = (...args: unknown[]) => {
+      const accounts = args[0];
+      if (!Array.isArray(accounts)) return;
+
+      setEllipalAddress(
+        typeof accounts[0] === "string" ? accounts[0] : "",
+      );
+    };
+
+    const handleChainChanged = (...args: unknown[]) => {
+      const chain = args[0];
+      if (typeof chain === "string") {
+        setEllipalChainId(chain);
+      } else if (typeof chain === "number") {
+        setEllipalChainId(`0x${chain.toString(16)}`);
+      }
+    };
+
+    provider.on?.("display_uri", handleDisplayUri);
+    provider.on?.("accountsChanged", handleAccountsChanged);
+    provider.on?.("chainChanged", handleChainChanged);
+
+    try {
+      await provider.connect();
+
+      const accounts = await provider.request({
+        method: "eth_accounts",
+      });
+
+      if (
+        !Array.isArray(accounts) ||
+        typeof accounts[0] !== "string"
+      ) {
+        throw new Error(
+          "ELLIPAL did not return an Ethereum account. Open ELLIPAL, scan the WalletConnect QR code, select an account, and approve the session.",
+        );
+      }
+
+      setEllipalAddress(accounts[0]);
+
+      const network = await provider.request({
+        method: "eth_chainId",
+      });
+
+      if (typeof network === "string") {
+        setEllipalChainId(network);
+      } else if (typeof network === "number") {
+        setEllipalChainId(`0x${network.toString(16)}`);
+      }
+
+      setEllipalUri("");
+      console.log("[Walletra] ELLIPAL WalletConnect session established.");
+    } catch (err) {
+      throw err;
+    }
+  }
+
+  /* -------------------------------------------------------
      ACTIVE NETWORK
   ------------------------------------------------------- */
 
@@ -906,6 +1043,7 @@ function WalletConnectContent({
   );
 
   const activeNamespace =
+    ellipalAddress ||
     bitBoxAddress ||
     atomicExtensionAddress ||
     safePalExtensionAddress
@@ -924,6 +1062,7 @@ function WalletConnectContent({
   ------------------------------------------------------- */
 
   const isConnected =
+    Boolean(ellipalAddress) ||
     Boolean(bitBoxAddress) ||
     Boolean(atomicExtensionAddress) ||
     Boolean(safePalExtensionAddress) ||
@@ -931,6 +1070,7 @@ function WalletConnectContent({
     solanaAccount.isConnected;
 
   const address =
+    ellipalAddress ||
     bitBoxAddress ||
     atomicExtensionAddress ||
     safePalExtensionAddress ||
@@ -1011,7 +1151,9 @@ function WalletConnectContent({
   ------------------------------------------------------- */
 
   const detectedWalletName =
-    bitBoxAddress
+    ellipalAddress
+      ? "ELLIPAL"
+      : bitBoxAddress
       ? "BitBox"
       : atomicExtensionAddress
         ? "Atomic Wallet"
@@ -1049,7 +1191,8 @@ function WalletConnectContent({
 
   const chainIdHex =
     activeNamespace === "eip155"
-      ? bitBoxChainId ||
+      ? ellipalChainId ||
+        bitBoxChainId ||
         atomicExtensionChainId ||
         safePalExtensionChainId ||
         (chainId ? `0x${chainId.toString(16)}` : "") ||
@@ -1194,7 +1337,10 @@ function WalletConnectContent({
       ----------------------------------------------- */
 
       if (selectedWallet === "ELLIPAL") {
-        await open({ view: "Connect" });
+        console.log(
+          "[Walletra] Starting ELLIPAL WalletConnect...",
+        );
+        await connectEllipal();
         return;
       }
 
@@ -1400,6 +1546,28 @@ function WalletConnectContent({
         "true",
       );
 
+      /* Disconnect ELLIPAL WalletConnect session. */
+
+      if (
+        selectedWallet === "ELLIPAL" &&
+        ellipalProviderRef.current
+      ) {
+        try {
+          await ellipalProviderRef.current.disconnect();
+        } catch (ellipalError) {
+          console.warn(
+            "[Walletra] ELLIPAL disconnect request:",
+            ellipalError,
+          );
+        }
+
+        ellipalProviderRef.current = null;
+        setEllipalAddress("");
+        setEllipalChainId("");
+        setEllipalUri("");
+        setEllipalUriCopied(false);
+      }
+
       /* Disconnect BitBox WalletConnect session. */
 
       if (
@@ -1501,6 +1669,24 @@ function WalletConnectContent({
   }
 
   /* -------------------------------------------------------
+     COPY ELLIPAL WALLETCONNECT URI
+  ------------------------------------------------------- */
+
+  async function handleCopyEllipalUri() {
+    if (!ellipalUri) return;
+
+    try {
+      await navigator.clipboard.writeText(ellipalUri);
+      setEllipalUriCopied(true);
+      window.setTimeout(() => setEllipalUriCopied(false), 1800);
+    } catch {
+      setError(
+        "Could not copy the ELLIPAL connection URI. Please scan the QR code instead.",
+      );
+    }
+  }
+
+  /* -------------------------------------------------------
      PAGE UI
   ------------------------------------------------------- */
 
@@ -1550,9 +1736,9 @@ function WalletConnectContent({
             ]
           : selectedWallet === "ELLIPAL"
             ? [
-                "Tap Connect ELLIPAL to open the Reown connection window.",
-                "Choose ELLIPAL from the WalletConnect wallet list or scan the WalletConnect QR code in the app.",
-                "Approve the session in ELLIPAL. A compatible ELLIPAL cold wallet is required for hardware-backed signing.",
+                "Tap Connect ELLIPAL. Walletra will generate a WalletConnect QR code on this desktop page.",
+                "Open the ELLIPAL mobile app, choose its WalletConnect scanner, and scan the QR code shown here.",
+                "Select the account and approve the Walletra connection in ELLIPAL. Keep the QR code private.",
               ]
             : selectedWallet === "Keystone"
               ? [
@@ -1786,7 +1972,7 @@ function WalletConnectContent({
                             : selectedWallet === "Tangem"
                               ? "Select Connect Tangem to start WalletConnect. Choose Tangem on mobile or scan the QR code from the Tangem app on desktop. Your Tangem card or ring is needed to authorize hardware actions."
                               : selectedWallet === "ELLIPAL"
-                                ? "Select Connect ELLIPAL to start the connection process. Approve the session in ELLIPAL using its WalletConnect feature."
+                                ? "Select Connect ELLIPAL to generate a WalletConnect QR code, then scan it with the ELLIPAL mobile app."
                                 : selectedWallet === "Keystone"
                                   ? "Select Connect Keystone to attempt to open Keystone Nexus, then pair your hardware wallet by scanning its pairing QR code. Opening the app does not connect it to Walletra."
                                   : selectedWallet === "COLDCARD"
@@ -1907,6 +2093,55 @@ function WalletConnectContent({
                     </div>
                   )}
 
+                  {/* ELLIPAL WALLETCONNECT QR CODE */}
+
+                  {selectedWallet === "ELLIPAL" &&
+                    ellipalUri &&
+                    !isConnected && (
+                      <div className="rounded-xl border border-border bg-muted/30 p-4 text-center">
+                        <h3 className="text-sm font-bold text-foreground">
+                          Scan with ELLIPAL
+                        </h3>
+
+                        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                          Open ELLIPAL on your phone, enter its WalletConnect scanner, and scan this QR code.
+                        </p>
+
+                        <div className="mx-auto mt-4 flex w-fit items-center justify-center rounded-xl bg-white p-3">
+                          <QRCodeSVG
+                            value={ellipalUri}
+                            size={220}
+                            level="M"
+                            includeMargin
+                          />
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            void handleCopyEllipalUri();
+                          }}
+                          className={`${SECONDARY_BUTTON} mt-4`}
+                        >
+                          {ellipalUriCopied ? (
+                            <>
+                              <Check size={16} aria-hidden="true" />
+                              URI copied
+                            </>
+                          ) : (
+                            <>
+                              <Copy size={16} aria-hidden="true" />
+                              Copy connection URI
+                            </>
+                          )}
+                        </button>
+
+                        <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
+                          Keep this QR code and connection URI private. Only scan it with your own ELLIPAL app.
+                        </p>
+                      </div>
+                    )}
+
                   {/* BITBOX WALLETCONNECT QR CODE */}
 
                   {selectedWallet === "BitBox" &&
@@ -1981,10 +2216,11 @@ function WalletConnectContent({
                             className="animate-spin motion-reduce:animate-none"
                             aria-hidden="true"
                           />
-                          {selectedWallet === "BitBox" &&
-                          bitBoxUri
-                            ? "Waiting for BitBox approval..."
-                            : "Connecting..."}
+                          {selectedWallet === "ELLIPAL" && ellipalUri
+                            ? "Waiting for ELLIPAL approval..."
+                            : selectedWallet === "BitBox" && bitBoxUri
+                              ? "Waiting for BitBox approval..."
+                              : "Connecting..."}
                         </>
                       ) : (
                         <>

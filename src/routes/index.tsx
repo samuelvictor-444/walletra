@@ -13,6 +13,8 @@ import { WalletraHeader } from "@/components/walletra-header";
 import { WalletraBrand } from "@/components/walletra-brand";
 import { WalletHeroArt, WalletLogoStrip } from "@/components/wallet-mark";
 import walletHero from "@/assets/walletra-wallet-hero.png";
+import { Reveal } from "@/components/reveal";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -41,7 +43,8 @@ function LandingPage() {
       <WalletraHeader />
 
       <main id="home" className="landing-main">
-        {/* HERO SECTION */}
+        {/* HERO SECTION — visible on load, so it is never wrapped in
+            <Reveal>; there's nothing to "reveal" about it. */}
         <section className="hero-section">
           <div className="hero-copy">
             <span className="hero-badge eyebrow">
@@ -94,7 +97,7 @@ function LandingPage() {
         {/* ABOUT SECTION */}
         <section className="content-section" id="about">
           <div className="content-section-inner">
-            <header className="section-heading">
+            <Reveal as="header" className="section-heading">
               <span className="section-eyebrow">
                 A SIMPLER WAY TO EXPLORE
               </span>
@@ -105,10 +108,10 @@ function LandingPage() {
                 Find the wallet that fits your routine, with a clear directory
                 and a straightforward experience.
               </p>
-            </header>
+            </Reveal>
 
             <div className="feature-grid">
-              <article className="feature-item">
+              <Reveal as="article" className="feature-item" delay={0}>
                 <span className="feature-icon">
                   <ShieldCheck size={22} aria-hidden="true" />
                 </span>
@@ -116,9 +119,9 @@ function LandingPage() {
                 <p>
                   Explore wallets with user-authorized connections in mind.
                 </p>
-              </article>
+              </Reveal>
 
-              <article className="feature-item">
+              <Reveal as="article" className="feature-item" delay={80}>
                 <span className="feature-icon">
                   <Wallet size={22} aria-hidden="true" />
                 </span>
@@ -126,9 +129,9 @@ function LandingPage() {
                 <p>
                   Compare a range of familiar wallet providers in one place.
                 </p>
-              </article>
+              </Reveal>
 
-              <article className="feature-item">
+              <Reveal as="article" className="feature-item" delay={160}>
                 <span className="feature-icon">
                   <Sparkles size={22} aria-hidden="true" />
                 </span>
@@ -136,7 +139,7 @@ function LandingPage() {
                 <p>
                   A straightforward way to discover and browse wallet options.
                 </p>
-              </article>
+              </Reveal>
             </div>
           </div>
         </section>
@@ -147,7 +150,7 @@ function LandingPage() {
           id="wallets"
         >
           <div className="content-section-inner">
-            <header className="section-heading">
+            <Reveal as="header" className="section-heading">
               <span className="section-eyebrow">
                 WALLETS THAT WORK FOR YOU
               </span>
@@ -158,17 +161,19 @@ function LandingPage() {
                 Browse the providers people use to explore the decentralized
                 web.
               </p>
-            </header>
+            </Reveal>
 
-            <WalletLogoStrip />
+            <Reveal delay={100}>
+              <WalletLogoStrip />
+            </Reveal>
 
-            <div className="center-action">
+            <Reveal delay={180} className="center-action">
               <Button asChild variant="outline" className="button-outline">
                 <Link to="/connect">
                   View all wallets <ArrowRight aria-hidden="true" />
                 </Link>
               </Button>
-            </div>
+            </Reveal>
           </div>
         </section>
 
@@ -178,36 +183,36 @@ function LandingPage() {
           aria-labelledby="how-it-works-title"
         >
           <div className="content-section-inner">
-            <header className="section-heading">
+            <Reveal as="header" className="section-heading">
               <span className="section-eyebrow">THREE SIMPLE STEPS</span>
 
               <h2 id="how-it-works-title">
                 A little more clarity. A lot more choice.
               </h2>
-            </header>
+            </Reveal>
 
             <div className="steps-grid">
-              <article className="step-item">
+              <Reveal as="article" className="step-item" delay={0}>
                 <span className="step-number">01</span>
                 <h3>Choose Your Wallet</h3>
                 <p>Find a wallet that feels right for you.</p>
-              </article>
+              </Reveal>
 
-              <article className="step-item">
+              <Reveal as="article" className="step-item" delay={80}>
                 <span className="step-number">02</span>
                 <h3>Connect Securely</h3>
                 <p>
                   Any authorization happens through your wallet provider.
                 </p>
-              </article>
+              </Reveal>
 
-              <article className="step-item">
+              <Reveal as="article" className="step-item" delay={160}>
                 <span className="step-number">03</span>
                 <h3>Stay in Control</h3>
                 <p>
                   Review and manage wallet permissions with your provider.
                 </p>
-              </article>
+              </Reveal>
             </div>
           </div>
         </section>
@@ -215,7 +220,7 @@ function LandingPage() {
         {/* COMMUNITY SECTION */}
         <section className="content-section testimonial-section" id="faq">
           <div className="content-section-inner">
-            <header className="section-heading">
+            <Reveal as="header" className="section-heading">
               <span className="section-eyebrow">COMMUNITY NOTES</span>
 
               <h2>Made for people exploring Web3.</h2>
@@ -223,17 +228,22 @@ function LandingPage() {
               <p>
                 We'll share community feedback here as it becomes available.
               </p>
-            </header>
+            </Reveal>
 
             <div className="testimonial-grid">
-              {[1, 2, 3].map((item) => (
-                <article className="testimonial-placeholder" key={item}>
+              {[1, 2, 3].map((item, index) => (
+                <Reveal
+                  as="article"
+                  className="testimonial-placeholder"
+                  key={item}
+                  delay={index * 80}
+                >
                   <p>
                     Community feedback will appear here once shared and
                     approved.
                   </p>
                   <span>Feedback placeholder</span>
-                </article>
+                </Reveal>
               ))}
             </div>
           </div>
@@ -241,7 +251,7 @@ function LandingPage() {
 
         {/* SECURITY SECTION */}
         <section className="content-section security-band" id="security">
-          <div className="content-section-inner">
+          <Reveal className="content-section-inner">
             <div className="security-copy">
               <span className="section-eyebrow">
                 BUILT AROUND YOUR CHOICES
@@ -259,17 +269,17 @@ function LandingPage() {
             <span className="security-icon">
               <ShieldCheck size={30} aria-hidden="true" />
             </span>
-          </div>
+          </Reveal>
         </section>
       </main>
 
       {/* WALLET DECORATIVE ILLUSTRATION */}
-      <section
+      <Reveal
+        as="section"
         className="relative isolate flex min-h-70 w-full items-center justify-center overflow-hidden py-10 sm:min-h-85 sm:py-14"
-        aria-label="Walletra wallet connection illustration"
       >
         <WalletHeroArt />
-      </section>
+      </Reveal>
 
       {/* WALLETRA FOOTER */}
       <footer className="relative overflow-hidden border-t border-border bg-card">

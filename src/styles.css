@@ -259,6 +259,36 @@ body::before {
   }
 }
 
+/* ---------------------------------------------------------------
+   REVEAL (paired with <Reveal> in reveal.tsx)
+
+   .reveal is the hidden/offset starting state; a <Reveal> wrapper
+   adds .reveal-visible via an IntersectionObserver the instant the
+   element enters the viewport, which triggers this transition.
+   Snappier and simpler than scroll-linked timelines, and works in
+   every current browser without an @supports fallback.
+------------------------------------------------------------------ */
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 380ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 380ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
 @theme inline {
   --color-walletra-soft: var(--walletra-soft);
   --color-walletra-secondary: var(--walletra-secondary);
